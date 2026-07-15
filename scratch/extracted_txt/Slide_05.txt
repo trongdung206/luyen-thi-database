@@ -1,0 +1,902 @@
+Lesson 5. Structured Query Language –part 2
+Dr. Nguyen ThiOanh
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.DataManipulation:SQLRetrievalstatement(Part2)
+2.View
+3.PrivilegesandUserManagementinSQL
+Upon completion of this lesson, students will be able to: 
+1.Write retrieval statement in SQL: from simple queries to complex ones
+2.Create viewsand work correctly on predefined views
+3.Have experience with a DBMS: manage user account and database access 
+permissions
+
+Keyword
+Description
+Query
+A request (SQL statement) for information from a database
+Subquery
+Asubquery(inner query, nested query) is a query within another (SQL) 
+query.
+Privileges
+Database access permissions
+View
+Aviewis the result set of a stored query on the data, which thedataba
+seusers can query just as they would in a persistent database collecti
+on object.
+Keywords
+
+1. Data Manipulation
+List of all female students ?
+First name, last name and address of class monitors ?
+List of students (id and fullname) have 
+enrolled subject 'Học máy' in semester 20172?
+List of students (id and fullname) having CPA >= 3.2?
+student(student_id, first_name,last_name, dob, gender,address,note,clazz_id)
+clazz(clazz_id, name, lecturer_id, monitor_id)
+subject(subject_id, name, credit, percentage_final_exam)
+enrollment(student_id, subject_id, semester, midterm_score, final_score)
+lecturer(lecturer_id, first_name, last_name, dob, gender, address, email)
+teaching(subject_id, lecturer_id)
+grade(code, from_score, to_score)
+DBMS
+Client-applications 
+(in C#, Java, php, ...)
+
+1. Data Manipulation 
+List of students (id and fullname) 
+have enrolled subject 'Học máy' in 
+semester 20172?
+subject
+subject_idnamecredit
+percentage_
+final_exam
+IT1110Tin học đại cương460
+............
+IT4866Học máy270
+enrollment
+student_idsubject_idsemester
+midterm_
+score
+final_
+score
+20160001IT11102017198.5
+...............
+20160001IT48662017279
+20160002IT3080201729
+20160003IT48662017276
+student
+student_idfirst_namelast_namedobgender...
+20160001Ngọc AnBùi3/18/1987M...
+..................
+20160003Thu HồngTrần6/6/1987F...
+20160004Minh AnhNguyễn5/20/1987F...
+
+1. Data Manipulation
+SELECT[all|distinct]
+{*|{table_name.*|expr[alias]}|view_name.*}
+[,{table_name.*|expr[alias]}]...}
+FROMtable_name [alias][,table_name[alias]]...
+[WHEREcondition]
+[GROUPBYexpr [,expr]...]
+[HAVINGcondition]
+[{UNION|UNIONALL|INTERSECT|MINUS}
+SELECT...]
+[ORDERBY{expr|position}[ASC|DESC]
+[,expr|position}[ASC|DESC]
+
+1. Data Manipulation
+1.1.QueriesInvolvingmorethanoneRelations
+1.2.Subqueries
+1.3.FullRelationOperations
+1.4.Functions
+
+1. Data Manipulation
+1.1. Queries Involving More Than One Relation
+⚫JOIN
+•Syntax:
+SELECT t1.c1, t1.c2, ..., t2.c1, t2.c2
+FROMt1, t2
+WHEREcondition_expression
+•Example:  
+student(student_id, first_name,last_name, dob, gender,address,note,clazz_id)
+clazz(clazz_id, name, lecturer_id, monitor_id)
+SELECTclazz.clazz_id,name, last_name, first_name
+FROMclazz,student
+WHEREstudent_id =monitor_id
+
+1. Data Manipulation
+1.1. Queries Involving More Than One Relation
+⚫Operationalsemantics
+student
+student_idfirst_namelast_name...clazz_id
+20160001Ngọc AnBùi
+20160002AnhHoàng20162101
+20160003Thu HồngTrần20162101
+20160004Minh AnhNguyễn20162101
+20170001Nhật ÁnhNguyễn20172201
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+List of classes with monitor names 
+(firstname, lastname):
+SELECTclazz.clazz_id,name,
+student.last_name,
+student.first_name
+FROMclazz,student
+WHEREstudent_id =monitor_id
+result
+clazz_idnamelast_namefirst_name
+20162101CNTT1.01-K61TrầnThu Hồng
+20172201CNTT2.01-K62NguyễnNhậtÁnh
+1
+2
+3
+Tuple-variables loop over all tuples of each relation in FROM clause
+
+1. Data Manipulation
+1.1. Queries Involving More Than One Relation
+⚫Tuple variables: AS keyword in FROM clause
+•Used for naming variables: 
+SELECT... 
+FROM<table_name> [AS]<variable_name>, ...
+[WHERE...]
+oAS: optional, 
+o<variable_name>: used in the wholeSQL statement
+•Example: 
+SELECTc.clazz_id,name,s.last_name,s.first_name
+FROMclazzASc,student s
+WHEREs.student_id=c.monitor_id
+
+1. Data Manipulation
+1.1. Queries Involving More Than One Relation
+⚫Self-join
+subject(subject_id, name, credit, percentage_final_exam)
+Find all pairs of subjectsid having the same namebut the credit of the 
+first subject is less than the credit of the second one
+SELECT sj1.subject_id, sj2. subject_id
+FROMsubjectsj1, subject sj2
+WHEREsj1.name =sj2.name
+ANDsj1.credit < sj2.credit
+
+1. Data Manipulation
+1.1. Queries Involving More Than One Relation
+⚫Queries with more than 2 relations
+student(student_id, first_name,last_name, dob, gender,address,note,clazz_id)
+subject(subject_id, name, credit, percentage_final_exam)
+enrollment(student_id, subject_id, semester, midterm_score, final_score)
+List of students have enrolled subjects in semester 20172. The list composes of student 
+fullname, subject name, subject credit:
+SELECTlast_name||' ' ||first_nameasfullname,
+sj.name assubjectname, credit
+FROMstudent s, enrollmente, subjectsj
+WHEREs.student_id=e.student_id
+ANDsj.subject_id= e.subject_id
+ANDsemester = '20172'
+
+1. Data Manipulation
+1.2. Sub-queries
+•A SELECT-FROM-WHERE statement can be used within a clause of 
+another outer query. It can be
+–within a WHEREclause
+–within a FROMclause
+•Creates an intermediate result
+•No limit to the number of levels of nesting
+•Objectives: 
+–Check if an elementisin a set (IN, NOT IN)
+–Set comparison>ALL, >=ALL, <ALL,<=ALL,=ALL, ANY (SOME)
+–Check if a relation isemptyor not (EXISTS,  NOT EXISTS)
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫Subquery provides scalar value
+•A sub-query provide a single value ➔we can use it as if it were a constant
+SELECT*
+FROMstudent
+WHEREclazz_id=(SELECTclazz_id
+FROMclazz
+WHEREname ='CNTT1.01-K61');
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫IN operators
+•Syntax: 
+<tuple> [NOT ]IN<subquery> 
+•Example: First name, last name and address of class monitors?
+student(student_id, first_name,last_name, dob, gender, address, note, clazz_id)
+clazz(clazz_id, name, lecturer_id, monitor_id)
+SELECTfirst_name,last_name,address
+FROMstudent
+WHEREstudent_idIN(SELECTmonitor_idFROMclazz);
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫EXISTS
+•Syntax: 
+[NOT] EXISTS(<subquery>)
+EXISTS(<subquery>): TRUE iff<subquery> result isnotempty
+•Example: subjects having no lecturer? 
+teaching(subject_id, lecturer_id)
+subject(subject_id, name, credit, percentage_final_exam)
+SELECT* FROMsubject s
+WHEREnotexists(SELECT*
+FROMteaching
+WHEREsubject_id=s.subject_id)
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫ALL, ANY
+•Syntax: <expression> <comparison_operator>ALL|ANY <subquery>
+o<comparison_operator>:>, <, <=, >=, =, <>
+oX >=ALL<subquery>: TRUE if there is no tuple larger than Xin <subquery> result
+oX = ANY<subquery>: TRUE if x equals at least one tuplein <subquery>result
+oX >ANY<subquery>: TRUE if x is not the smallest tupleproduced by <subquery>
+•Example:
+SELECT*
+FROMsubject
+WHEREcredit >=ALL(SELECTcredit FROMsubject);
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫Examples
+subject
+subject_idnamecreditperc...
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+SELECT*
+FROMsubject
+WHEREcredit >=ALL(SELECTcredit FROMsubject);
+SELECT*
+FROMsubject
+WHEREcredit >ANY(SELECTcredit 
+FROMsubject);
+result
+subject_idnamecreditperc...
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+result
+subject_idnamecreditperc...
+IT1110Tin học đại cương460
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫Subquery in FROM Clause
+•Subquery is used as a relation in a FROM clause
+•Must give it a tuple-variable alias
+•Ex.: List of lecturers teaching subject whose id is 'IT3090'
+SELECTl.*
+FROMlecturer l,
+(SELECTlecturer_id
+FROMteaching
+WHEREsubject_id='IT3090')lid
+WHEREl.lecturer_id=lid.lecturer_id
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫SQL Join Expressions
+•Product:
+–R CROSS JOIN S
+•Theta join:
+–R [INNER] JOINS ON<condition>
+•Natural join: (Be careful!)
+–R NATURAL JOIN S
+•Outer join:
+–R [LEFT|RIGHT|FULL] [OUTER]JOIN S ON<condition>
+–R NATURAL[LEFT|RIGHT|FULL] [OUTER]JOIN S 
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫OUTER JOINS
+•R [LEFT|RIGHT|FULL] OUTER JOIN S ON<condition>
+•R NATURAL[LEFT|RIGHT|FULL] OUTER JOIN S 
+R
+abc
+1An5
+2Binh5
+3Cuong7
+S
+acd
+15X
+17Y
+25Z
+41Z
+R FULL OUTER JOINS ON (R.a = S.a)
+R.abR.cS.aS.cd
+1An515X
+1An517Y
+2Binh525Z
+3Cuong7NULLNULLNULL
+NULLNULLNULL41Z
+R NATURAL LEFT OUTER JOIN S
+R.abR.cS.aS.cd
+1An515X
+2Binh525Z
+3Cuong7NULLNULLNULL
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫Example
+result
+clazz_idname
+last_name
+first_name
+20172202CNTT2.02-K62NULLNULL
+20162102CNTT1.02-K61NULLNULL
+20162101CNTT1.01-K61TrầnThu Hồng
+20172201CNTT2.01-K62NguyễnNhật Ánh
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+student
+student_idfirst_namelast_name...clazz_id
+20160003Thu HồngTrần...20162101
+20160004Minh AnhNguyễn...20162101
+...............
+•List of all classes with monitor names (firstnameand lastname, NULL if 
+class has not yet a monitor)
+SELECTc.clazz_id,name,last_name,first_name
+FROMclazz c LEFTOUTERJOINstudent
+ON(student_id =monitor_id);
+
+1. Data Manipulation
+1.2. Sub-queries
+⚫Union, Intersection and Difference of Queries
+•<subquery_1> UNION<subquery_2>
+•<subquery_1> INTERSECT<subquery_2>
+•<subquery_1> EXCEPT<subquery_2>
+•Ex.: List of subjetshaving any enrollment?
+SELECT*FROMsubject
+EXCEPT
+SELECTs.*
+FROMsubject s NATURALJOINenrollmente ;
+S
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫Eliminating Duplicates
+•Remove duplicate tuples: DISTINCT
+SELECTDISTINCTstudent_idFROMenrollment;
+•UNION | INTERSECT | EXCEPT:  removeduplicate rows 
+•UNION | INTERSECT | EXCEPT ALL: 
+–doesnotremove duplicate rows
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫Aggregation Operators
+•SUM, AVG, COUNT, MIN, MAX: applied to a column in a SELECT clause
+•COUNT(*) counts the number of tuples
+subject
+subject_idnamecreditperc...
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Họcmáy270
+LI0001life's happy song5
+LI0002%life's happy song 25
+SELECTAVG(credit),MAX(credit)
+FROMsubject
+WHEREsubject_id LIKE'IT%';
+result
+AVGMAX
+3.04
+S
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫Eliminating Duplicates in an Aggregation
+•UseDISTINCTinside aggregation
+subject
+subject
+_id
+namecredit
+percentage_
+final_exam
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+LI0001life's happy song5
+LI0002%life's happy song 25
+SELECTcount(*) a,
+count(distinct percentage_final_exam) b,
+AVG(credit) c,
+AVG(distinctcredit) d
+FROMsubject;
+result
+abcd
+733.573.5
+S
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫NULL's ignored in Aggregation
+•NULL: no contribution
+•no non-NULL values in a column ➔the result: NULL
+–Exception: COUNT of an empty set is 0
+SELECTAVG(percentage_final_exam)
+FROMsubject; ➔64=(60x2+70x3)/5
+SELECTAVG(percentage_final_exam),
+count(percentage_final_exam)
+FROMsubject
+WHEREsubject_idNOTLIKE'IT%';
+result
+AVGCOUNT
+NULL0
+subject
+subject
+_id
+namecredit
+percentage_
+final_exam
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+LI0001life's happy song5
+LI0002%life's happy song 25
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫Grouping results
+•Syntax:
+SELECT...
+FROM ...
+[WHEREcondition]
+GROUPBYexpr [,expr]...
+•Example and Operational semantic:
+SELECTclazz_id,count(student_id)
+FROMstudent
+WHERE gender = 'F'
+GROUPBYclazz_id;
+student
+student_idfirst_namelast_name...
+gender
+...clazz_id
+20160001Ngọc AnBùi...
+M
+...
+20160002AnhHoàng...
+M
+...20162101
+20160003Thu HồngTrần...
+F
+...20162101
+20160004Minh AnhNguyễn...
+F
+...20162101
+20170001Nhật ÁnhNguyễn...
+F
+...20172201
+S
+result
+clazz_idcount
+201621012
+201722011
+1
+2
+3
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫Grouping results
+•Each element of the SELECT list must be either:
+–Aggregated, or
+–An attribute on the GROUP BY list
+S
+SELECTclazz_id, count(student_id), first_name
+FROMstudent
+WHERE gender = 'F'
+GROUPBYclazz_id;
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫HAVING
+•Syntax:
+SELECT...
+FROM ...
+[WHEREcondition]
+GROUPBYexpr [,expr]...
+HAVING<condition on group>
+•Example:
+SELECTclazz_id,count(student_id)
+FROMstudent
+WHEREgender = 'F'
+GROUPBYclazz_id
+HAVINGcount(student_id) >= 2;
+S
+result
+clazz_idcount
+201621012
+1
+2
+4
+3
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫HAVING
+•Requirements on HAVING conditions:
+–Anything goes in a subquery
+–Outside subqueries, they may refer to attributes only if they are:
+•either a grouping attribute
+•or aggregated
+SELECTsubject_id,semester,count(student_id)
+FROMenrollment
+GROUPBYsubject_id,semester
+HAVINGcount(student_id)>=ALL
+(SELECTcount(student_id)
+FROMenrollment
+GROUPBYsubject_id,semester)
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫HAVING
+•Which subject in which semester has it the most enrollments?
+SELECTsubject_id,semester,count(student_id)
+FROMenrollment
+GROUPBYsubject_id,semester
+HAVINGcount(student_id)>=ALL
+(SELECTcount(student_id)
+FROMenrollment
+GROUPBYsubject_id,semester);
+result
+subject_idsemestercount
+IT4857201721
+IT3090201721
+IT4866201721
+IT3080201722
+IT1110201714
+result
+subject_idsemestercount
+IT1110201714
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫Ordering results
+•Syntax and operational semantic:
+SELECT...
+FROM ...
+[WHEREcondition]
+[GROUPBYexpr [,expr]... ]
+[HAVING ...]
+ORDERBY{expr|position}[ASC|DESC]
+[{,expr|position}[ASC|DESC]
+1
+
+1. Data Manipulation
+1.3. Full-Relation Operations
+⚫Ordering results
+•Example:
+SELECTsubject_id,semester,count(student_id)
+FROMenrollment
+GROUPBYsubject_id,semester
+ORDER BY semester,
+count(student_id) DESC,subject_id;
+result
+subject_idsemestercount
+IT4857201721
+IT3090201721
+IT4866201721
+IT3080201722
+IT1110201714
+result
+subject_idsemestercount
+IT1110201714
+IT3080201722
+IT3090201721
+IT4857201721
+IT4866201721
+
+1. Data Manipulation
+1.4. Functions
+•Aggregatefunctions: MAX, MIN, SUM, AVG, COUNT
+•Functionsapplyingon individualtuples:
+–Mathematicfunctions:  ABS, SQRT, LOG, EXP, SIGN, ROUND, ..
+–String functions: LEN, LEFT, RIGHT, MID,...
+–Date/Time functions: DATE, DAY, MONTH, YEAR, HOUR, MINUTE, ...
+–Format modification: FORMAT
+–Remark: 
+•In general, commonfunctionsare similarbetweendifferentDBMSs, 
+•Somefunctionshave differentformats or names,... especiallyfor date, 
+time and string data types ➔See documentations for eachDBMS
+
+1. Data Manipulation
+1.4. Functions
+•Example
+SELECTsjid, name, MIN(score), MAX(score), AVG(score), stddev_pop(score)
+FROM(SELECTstudent_idsid,e.subject_idsjid,name,
+(midterm_score*(1-1.0*percentage_final_exam/100)+
+final_score*1.0*percentage_final_exam/100)score
+FROMenrollment e,subject sj
+WHEREsj.subject_id=e.subject_id)ASt
+WHEREupper(sjid)LIKE'IT%'
+GROUPBYsjid,name;
+result
+sjidnameminmaxavgstddev
+IT1110Tin học đại cương5.48.77.051.254
+IT3080Mạngmáytính
+IT3090Cơ sở dữ liệu8.18.18.10
+IT4857Thị giác máy tính8.258.258.250
+IT4866Học máy8.48.48.40
+
+2. VIEW
+2.1.Viewdefinition
+2.2.Accessingviews
+2.3.Updatableviews
+2.4.Materializedviews
+
+2. VIEW
+2.1. View definition
+•A viewis a relation defined in terms of stored tables (called base tables) and 
+other views
+•Two kinds:
+–Virtual= not stored in the database; just a query for constructing the relation
+–Materialized= actually constructed and stored
+•Declaring views:
+CREATE [MATERIALIZED] VIEW <name> AS<query>;
+•Default is virtual
+⚫What is a VIEW?
+
+2. VIEW
+2.1. View definition
+•Dropping views: DROP VIEW <name>;
+DROP VIEW female_student;
+•Affection:
+–Deleting the definition of views: the female_studentview no longer exists
+–No tuples of the base relation (student relation) is affected
+⚫View Removal
+
+2. VIEW
+2.2. Accessing views
+•Declare:
+CREATE VIEW monitorAS
+SELECTstudent_id, first_name, last_name, dob, clazz_id
+FROM student, clazz
+WHEREstudent_id= monitor_id;
+•Query a view as if it were a base table
+SELECTstudent_id, first_name, last_name, dob
+FROMmonitor
+WHEREclazz_id= '20172201' ;
+•A limited ability to modify views
+
+2. VIEW
+2.3. Updatable views
+•The SQL rules are complex
+•They permit modifications on views that are defined by selecting (using SELECT,
+not SELECT DISTINCT) some attributes from one relation R(which may itself be 
+an updatable view):
+–The WHEREclause must not involve Rin a subquery
+–The FROMclause can only consist ofone occurrence of Rand no other 
+relation
+–The list in the SELECT clause must include enough attributes that for every 
+tuple inserted into the relation R (other attributes filled with NULL values or 
+the proper default)
+-There is no GROUP BYclause
+
+2. VIEW
+•Base table: student(student_id, first_name,last_name,dob,gender,
+address,note,clazz_id)
+•Updatable view
+CREATE VIEWfemale_studentAS
+SELECTstudent_id, first_name, last_nameFROMstudent 
+WHEREgender = 'F';
+•Insert into views:
+INSERT INTO female_studentVALUES('20160301', 'HoaiAn', 'Tran');
+means
+INSERTINTOstudent(student_id, first_name, last_name) 
+VALUES('20160301', 'HoaiAn', 'Tran');
+⚫Example
+2.3. Updatable views
+
+2. VIEW
+•Delete from views:
+DELETE FROM female_studentWHERE first_nameLIKE'%An' ;
+means
+DELETE FROM student 
+WHERE first_nameLIKE '%An'  AND gender = 'F';
+•Update views:
+UPDATE female_studentSETfirst_name= 'HoàiÂn'
+WHERE first_name='HoaiAn' ;
+means
+UPDATE student SETfirst_name= 'HoàiÂn'
+WHERE first_name='HoaiAn'  AND gender = 'F';
+⚫Example
+2.3. Updatable views
+
+2. VIEW
+•Generally, it is impossible to modify a virtual view, because it doesn’t exist.
+•But an INSTEAD OF trigger (next lesson) lets us interpret view modifications 
+in a way that makes sense
+CREATE TRIGGER delete_viewtrigger
+INSTEAD OF DELETE ON monitor
+FOR EACH ROW
+BEGIN
+UPDATEclazzSETmonitor_id= NULL
+WHEREclazz_id= OLD.clazz_id;
+END;
+⚫Views and INSTEAD OF trigger
+2.3. Updatable views
+
+2. VIEW
+2.4. Materialized Views
+•Results of a query can be stored
+•This enables much more efficient access
+•Problems:
+–each time a base table changes, the materialized view may change
+•Solutions:
+–Periodic reconstruction (REFRESH) of the materialized view
+–Triggers(next lesson)
+
+3. Privileges and User Management in SQL
+3.1.Privileges
+3.2.Creatingusers
+3.3.Grantingprivileges
+3.4.Revokingprivileges
+
+3. Privileges and User Management in SQL
+3.1. Privileges
+•SELECT, INSERT, DELETE, UPDATE: privileges on table/view
+•REFERENCES: privilege on a relation; the right to refer to that relation in an 
+integrity constraint
+•USAGE: the right to use that element in one’s own declarations
+•TRIGGER: privilege on a relation; the right to define triggers on that relation 
+•EXECUTE: the right to execute a piece of code, such as a procedure or function 
+•UNDER: the right to create subtypes of a given type
+
+3. Privileges and User Management in SQL
+3.2. Creating users
+•Syntax: variations in differentdatabaseplatforms
+–Creatingan user in Oracle, MySQL:
+CREATE USER usernameIDENTIFIED BYpassword; 
+–Creatingan user in PostgreSQL:
+CREATE USER username
+[[WITH] options] PASSWORDpassword;
+–Deleting:
+DROP USER username [CASCADE];
+•Example:
+CREATE USER totoIDENTIFIED BYpwdtoto
+
+3. Privileges and User Management in SQL
+3.3. Granting privileges
+•Syntax:
+GRANT<privilege list> ON<database element> TO<user list> 
+[WITH GRANT OPTION] ;
+•<privilege list> : INSERT, SELECT, ..., ALL PRIVILEGES
+•<database element>: a table, a view
+•WITH GRANT OPTION:
+–the user may grant the privilege to other user
+•Example: 
+GRANT SELECT, INSERT ON student TOtom WITH GRANT OPTION;
+
+3. Privileges and User Management in SQL
+3.4. Revokingprivileges
+•Syntax:
+REVOKE<privilege list> ON<database element> FROM<user list> 
+[CASCADE| RESTRICT] ;
+–CASCADE : revoke any privileges that were granted only because of the revoked 
+privileges
+–RESTRICT: the revoke statement cannot be executed if the revoked  privileges  
+have been passed on to others
+REVOKE GRANT OPTION FOR .....; : remove the grant option
+•Example: 
+REVOKE INSERT ON student FROMtom CASCADE; 
+
+Remark
+•Complex query
+–Clauses in SQL statement are not exchangeable
+–A SQL statement executed successfully, it's not sure that this statement provides 
+the correct result
+–A query provides correct result at a moment,  it may not the correct query for a 
+demand 
+–Be careful with "natural join"
+•Virtual vs. materialized view
+•Privileges and User Management
+–Superuseraccountisnot for everybody
+–Anuser no needto accessall databaseobjects
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+What does the following SQL statement result? 
+SELECT * FROM student WHERE (1=0);
+Example
+A.An empty relation with the same structure of "student"
+B.A relation with the same structure and data as "student"
+C.The query raises error
+AnswerA
+Feedback
+Expression (1=0) gives false value, so all tuples of student 
+do not satisfy this condition. There is no tuple in result rela
+tion.
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+We must always have joinconditions if there are more than one r
+elation in FROM clause ?
+Example
+A.Yes
+B.No
+AnswerB
+Feedback
+No, it is as cross join (called a Cartesian product), but the product 
+by itself is rarely a useful operation
+
+Quiz 3.
+Quiz Number3Quiz Type
+OXExample Select 
+Question
+Can we put the condition in HAVING clause into the WHERE clause ?
+Example
+A.Sometimes yes
+B.No, never
+C.Yes, we can
+AnswerA
+Feedback
+Conditions in HAVING clause and in WHERE clause are not the sa
+me meaning. Conditions in HAVING clause apply to groups as a w
+hose. Conditions in WHERE clause apply to individual tuples.
+-If condition in HAVING clause refers to grouping attribute, then 
+this condition can be placed in WHERE clause.
+-If condition in HAVING clause refers to aggregated attributes, it 
+can not be moved to WHERE clause.
+
+Quiz 4.
+Quiz Number4Quiz Type
+OXExample Select 
+Question
+What does the following SQL statement result? 
+SELECT student_idFROM enrollment 
+WHERE subject_id= 'IT3090' AND subject_id= 'IT4859'
+Example
+A.Empty relation
+B.List of student_idsthat have enrolled both two subjects IT3090 
+and IT4859.
+C.List of student_idsthat have enrolled at least one subject whose 
+subject_idis IT3090 or IT4859
+AnswerA
+Feedback
+The condition in WHERE clause is always false.
+
+Summary
+1.Data manipulation (part 2)
+•Joins operators
+•Subqueries: in FROM clause and in WHERE clause
+•Aggregation operators
+•Grouping and aggregation in SQL , conditions in HAVING clause
+•Controlling the output: duplicate elimination, ordering the result
+2.View
+•View definition
+•View accessing
+•Updatable view
+•Materialized view
+3.Privileges and User Managements
+•Privileges
+•Creating user
+•Granting / Revoking privileges
+
+Congratulation! 
+You’ve already completed the lesson 5 of Database
+reference
+Next lesson guide... 
+•Hector Garcia-Molina, Jeffrey D. Ullman, Jennifer Widom. Database Systems: The 
+Complete Book. Pearson Prentice Hall. the 2nd edition. 2008: Chapter 6, 8
+•Nguyen Kim Anh, Nguyênlýcáchệcơsởdữliệu, NXB Giáodục. 2004: Chương3
+Constraints and Triggers

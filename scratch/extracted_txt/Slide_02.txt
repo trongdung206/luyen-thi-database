@@ -1,0 +1,359 @@
+Lesson 2. Relational databases
+MSc. Nguyen Hong Phuong
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.Relationaldatamodel
+2.Constraints
+Upon completion of this lesson, students will be able to: 
+1.Recall some basic concepts of relational data model.
+2.Show someconstraintsof relational data model. 
+
+Keyword
+Description
+Data model
+A set of concepts used to describe the structure of 
+a database: data types, relationships, constraints, 
+semantics...
+Relation
+Is thought of as a table of values, each row in the 
+table represents a collection of related data values.
+Key
+An attribute or a set of attributes in the relation, whi
+ch can identify a tuple uniquely. 
+Integrity 
+constraints
+Provide a way of ensuring that changes made to th
+e database by authorized users do not result in a lo
+ss of data consistency.
+Keywords
+
+Keywords
+Data model
+A set of concepts used to describe the structure of a database: data 
+types, relationships, constraints, semantics...
+Relation
+Is thought of as a table of values, each row in the table represents a 
+collection of related data values.
+Key
+An attribute or a set of attributes in the relation, which can identify 
+a tuple uniquely. 
+Integrity 
+constraints
+Provide a way of ensuring that changes made to the database by aut
+horized users do not result in a loss of data consistency.
+
+1. Relational data model
+1.1. Introduction
+1.2. Database Basic concepts
+
+1. Relational data model
+•Hierarchical database model
+•Network model
+•Object-oriented database model
+•Relational model
+•Entity-relationship model
+•Document model
+•...
+⚫Some of data models:
+1.1. Introduction
+
+1. Relational data model
+•Is very simple model, was first introduced by Ted Codd of IBM Research in 1970
+•Used by most of commercial database systems
+•Query with high-level languages
+•Efficient implementations
+•Based on mathematical theory, closed to file structure and data structure, there a
+re three sets of terminology:
+⚫Relational data model:
+1.1. Introduction
+RelationTableFile
+TupleRowRecord
+AttributeColumnField
+
+1. Relational data model
+1.2. Basic concepts
+Relations
+•are saved in the format of tables, which have rows and 
+columns. 
+Relation 
+instance/state
+•actual contents at given point in time. The lowercase letter
+s q, r, s denote relation states.
+Database
+•a set of named relations (or tables).
+
+1. Relational data model
+1.2. Basic concepts
+Tuple
+•a single row of a table, which contains a single record for t
+hat relation. The letters t, u, v denote tuples.
+Cardinality
+•is the number of tuples in a relation.
+Degree (arity)
+•is the number of attributes in a relation.
+
+1. Relational data model
+•A relation schema R of degree n, denoted by R(A
+1
+, A
+2
+, ..., A
+n
+), is     
+made up of a relation name R and a list of attributes A
+1
+, A
+2
+, ..., A
+n
+•Each attribute A
+i
+has values belong to domain D
+i
+of A
+i
+, denoted by 
+dom(A
+i
+)
+•An n-tuple t in a relation r(R) is denoted by t = <v
+1
+, v
+2
+, ..., v
+n
+>, wh
+ere v
+i
+is the value corresponding to attribute A
+i
+. Both t[A
+i
+] and t.A
+i
+(and sometimes t[i]) refer to the value v
+i
+in t for attribute A
+i
+⚫Relational schema: structural description of relations in database.
+1.2. Basic concepts
+
+1. Relational data model
+⚫Notice that the uppercase letters Q, R, S denote relation names.
+⚫A relation (or relation state) r of the relation schema R(A
+1
+, A
+2
+, ..., A
+n
+), also 
+denoted by r(R), is a set of n-tuples r = {t
+1
+, t
+2
+, ..., t
+m
+}. Each n-tuple t is an 
+ordered list of n-values t =<v
+1
+, v
+2
+, ..., v
+n
+>, where each value v
+i
+, 1 ≤ i≤ n, is 
+an element of dom(A
+i
+) or is a special NULL value. 
+⚫A relation (or relation state) r(R) is a mathematical relation of degree n on 
+the domains dom(A
+1
+), dom(A
+2
+), ..., dom(A
+n
+), which is a subset of the 
+Cartesian product of the domains that define R:
+r(R) ⊆(dom(A
+1
+) ×dom(A
+2
+) ×... ×dom(A
+n
+))
+1.2. Basic concepts
+
+1. Relational data model
+⚫An example 
+student(student_id, first_name, last_name, dob, gender, address, note, clazz_id)
+1.2. Basic concepts
+student
+Attributes
+Relation name
+Tuples
+Degree = 8
+Cardinality = 6
+
+2. Constraints
+2.1. Introduction
+2.2. Types of constraints
+2.3.  An example
+
+2. Constraints
+2.1. Introduction
+•Every relation has some conditions that must hold for it to be a valid relation. 
+•These conditions are called Relational Integrity Constraints. 
+•Provide a way of ensuring that changes made to the database by authorized u
+sers do not result in a loss of data consistency.
+
+2. Constraints
+2.2. Types of constraints
+⚫Key constraints
+⚫Domain constraints
+⚫Referential integrity constraints
+
+2. Constraints
+2.2. Types of constraints
+⚫Key constraints:
+•A key is an attribute or a set of attributes in the relation, which can identify 
+a tuple uniquely. 
+•Key constraints force that:
+–in a relation with a key, no two tuples can have identical values for key 
+attributes.
+–a key can not have NULLvalues.
+–Key constraints are also referred to as Entity Constraints.
+
+2. Constraints
+2.2. Types of constraints
+⚫Some types of key:
+•Superkey: An attribute, or a set of attributes, that uniquely identifies a tuple 
+within a relation.
+•Candidate Key: 
+–Superkey(K) such that no proper subset is a superkeywithin the relation
+–In each tuple of the relation, values of K uniquely identify that tuple 
+(uniqueness)
+–No proper subset of K has the uniqueness property (irreducibility)
+•Primary Key: Candidate key selected to identify tuples uniquely within a 
+relation. Each key attribute of primary key has its name underlined.
+
+2. Constraints
+2.2. Types of constraints
+⚫Some types of key:
+•Alternate Keys:Candidate keys that are not selected to be the primary key. 
+•Minimal key:  a minimal set of attributes that can be used to identify a single 
+tuple.
+•Foreign Key: 
+–Attribute, or set of attributes, within one relation that matches candidate 
+key of some relation
+–Used to model relationships between relations
+–Each key attribute of foreign key has its name italic
+
+2. Constraints
+2.2. Types of constraints
+⚫Domain Constraints:
+•Attributeshave specific values in real-world scenario. Every attribute is bound to 
+have a specific range of values. 
+•Within each tuple, the value of each attribute A must be an atomic value from the 
+domain dom(A). 
+•The data types associated with domains: 
+–standard numeric data types for integers (short integer, integer, and long 
+integer) and real numbers (float, double precision float). 
+–Characters, Booleans, fixed-length strings, and variable-length strings, date, 
+time, timestamp, and money, or other special data types. 
+–a subrange of values from a data type .
+–an enumerated data type in which all possible values are explicitly listed.
+
+2. Constraints
+2.2. Types of constraints
+⚫Domain Constraints:
+•Null value: 
+–Represents value for an attribute that is currently unknown or not 
+applicable for any tuple; 
+–deals with incomplete or exceptional data; 
+–represents the absence of a value and is not the same as zero or spaces
+
+2. Constraints
+2.2. Types of constraints
+⚫Referential integrity Constraints:
+•Referential integrity constraints work on the concept of Foreign Keys. A foreign 
+key is a key attribute of a relation that can be referred in other relation.
+•Referential integrity constraint states that if a relation refers to a key attribute 
+of a different or same relation, then that key element must exist.
+
+2. Constraints
+2.3. An example
+student(student_id, first_name, last_name, dob, gender, address, note, clazz_id)
+subject(subject_id, name, credit, percentage_final_exam)
+enrollment(student_id, subject_id, semester,midterm_score, final_score)
+
+2. Constraints
+2.3. An example
+Foreign key
+Foreign key
+Primary key
+student
+subject
+enrollment
+
+Remark
+•Relational data model
+•Constraints
+–Key constraints
+–Domain constraints
+–Referential integrity constraints
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+QuestionRelations: are saved in the format of
+Example
+A. Tables
+B. Rows
+C. Columns
+D. Tuples
+AnswerA
+Feedback
+In relational data model, relations are saved in the format of 
+Tables. This format stores the relation among entities. A table 
+has rows and columns, where rows represents records and 
+columns represent the attributes.
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+Each key attribute has its name underlined
+Example
+A. Super key
+B. Primary key
+C. Foreign key
+D. Candidate key
+AnswerB
+Feedback
+Primary key isa chosen candidate key.  Each relation has 
+at most one primary key. By convention, all attributes of 
+a primary key must be underlined
+
+Summary
+1.Relational data model
+•Relations, relation instance/state, relation schema
+•Database, tuple
+•Cardinality, degree
+2.Constraints
+•Key constraints
+•Domain constraints
+•Referential integrity constraints
+
+Congratulation! 
+You’ve already completed the 2
+rd
+lesson of Database
+reference
+Next lesson guide... 
+•Raghu Ramakrishnan and Johannes Gehrke, Database Management Systems, 
+3rd edition, Mc Graw Hill, 2003.
+•Elmasriand Navathe, Fundamentals of Database Systems, 6th edition, Addis
+on-Wesley, 2011.
+Relational Algebra

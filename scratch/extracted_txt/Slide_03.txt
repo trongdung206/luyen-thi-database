@@ -1,0 +1,683 @@
+Lesson 3. Relational Algebra
+Dr. Vu Tuyet Trinh
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.Introductiontorelationalalgebra
+2.Setoperators
+3.Relationaloperators:Projection,Selection,Rename,Join
+4.Commonextensions
+Upon completion of this lesson, students will be able to: 
+1.Understand relational algebra operators  
+2.Write relational algebraic expressions
+
+Keyword
+Description
+Relational 
+data model
+Is data representation format as a table of values, 
+each row in the table represents a collection of 
+related data values
+SetIs collection of Object
+Operator
+Is a special token that represent computations 
+such as union, minus, selection, join, etc
+Expression
+Is a expression built up from operators and 
+operands
+Keywords
+
+Keywords
+Relational 
+data model
+Is data representation format as a table of values, each row in the 
+table represents a collection of related data values
+Set
+Is collection of Object
+Operator 
+Is a special token that represent computations such as union, 
+minus, selection, join, etc
+Expression
+Is a expression built up from operators and operands 
+
+Database Schema
+student(student_id, first_name,last_name, dob, gender,address,note,clazz_id)
+clazz(clazz_id, name, lecturer_id, monitor_id)
+subject(subject_id, name, credit, percentage_final_exam)
+enrollment(student_id, subject_id, semester, midterm_score, final_score)
+lecturer(lecturer_id, first_name, last_name, dob, gender, address, email)
+teaching(subject_id, lecturer_id)
+grade(code, from_score, to_score)
+
+Database 
+subject
+subject_idnamecredit
+percentage_
+final_exam
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+enrollment
+student_idsubject_idsemester
+midterm_
+score
+final_
+score
+20160001IT11102017198.5
+20160001IT3080201728
+20160001IT30902017269
+20160001IT4857201727.59
+20160001IT48662017279
+20160002IT3080201729
+20160003IT11102017176
+20160004IT11102017165
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+student
+student_idfirst_namelast_namedob...clazz_id
+20160001Ngọc AnBùi3/18/1987...
+20160002AnhHoàng5/20/1987...20162101
+20160003Thu HồngTrần6/6/1987...20162101
+20160004Minh AnhNguyễn5/20/1987...20162101
+20170001Nhật ÁnhNguyễn5/15/1988...20172201
+
+1. Introduction to relational algebra
+•Relational algebra providing a theoretical foundation forrelational databases, p
+articularlyquery   languagesfor relational databases.
+•Relational algebra expression is composed of one or several relational algebraic 
+operators:
+–Operator: represent computations 
+•Input: one or two relation
+•Output: a relation
+-Unary operator (one input) vs. binary operator (two inputs)
+
+2. Set operators
+2.1. Union
+2.2. Intersection
+2.3. Difference
+2.4. Cartesian product
+
+2. Set operators
+•Combining the tuples from two input union-compatible relations (having the 
+same set of attributes).
+2.1. Union
+R1R2
+R1
+R2
+
+
+result
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20172201CNTT2.01-K620200220170001
+
+2. Set operators
+•Keeping only common tuples from 2 input union-compatible relation.
+2.2. Intersection
+R1R2
+R1
+R2
+
+result
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+
+
+2. Set operators
+•Containing tuples occurred in the first relation but not in the second.
+2.3. Difference
+R1R2
+R
+R2
+\
+result
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20172201CNTT2.01-K620200220170001
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+\
+
+2. Set operators
+•The concatenation of every tuple of one relation with every tuple of the 
+other relation.
+2.4. Cartesian Product
+a
+b
+c
+d
+x
+y
+X
+a
+b
+c
+d
+a
+b
+c
+d
+x
+y
+x
+y
+x
+y
+x
+y
+
+3. Relational algebra operators
+3.1. Selection
+3.2. Projection
+3.3. Rename
+3.4. Join
+3.5. Division
+
+3. Relational algebra operators
+•Choose from R each tuple where the condition holds.
+3.1. Selection
+)(R
+condition
+
+R1
+R2
+R3
+R4
+R2
+R3
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+result
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20172201CNTT2.01-K620200220170001
+
+lecturer_id!= null
+(clazz)
+
+3. Relational algebra operators
+•Choose some attributes.
+3.2. Projection
+
+)(
+,...2,1
+R
+AA
+C1C2C5C4C3C2C5
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+result
+clazz_idname
+20162101CNTT1.01-K61
+20172201CNTT2.01-K62
+
+clazz_id, name
+(clazz)
+
+3. Relational algebra operators
+•Result is identical toRexcept that thebattribute in all tuples is rename
+d to anaattribute.
+3.3. Rename
+
+a|b
+(R)
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+clazz
+clazz_idName of classlecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+
+nameof class | name
+(clazz)
+
+3. Relational algebra operators
+•Combine attributes from 2 tables.
+3.4. Join
+2_1
+RR
+conditionjoin
+
+ar
+br
+cv
+rx
+sy
+tz
+ar
+br
+x
+x
+r
+r
+x
+x
+
+3. Relational algebra operators
+3.4. Join
+Studentclazz
+result
+student_idfirst_namelast_namename
+20160002AnhHoàngCNTT1.01-K61
+20160003Thu HồngTrầnCNTT1.01-K61
+20160004Minh AnhNguyễnCNTT1.01-K61
+20170001Nhật ÁnhNguyễnCNTT2.01-K62
+student
+student_idfirst_namelast_name...clazz_id
+20160001Ngọc AnBùi
+20160002AnhHoàng20162101
+20160003Thu HồngTrần20162101
+20160004Minh AnhNguyễn20162101
+20170001Nhật ÁnhNguyễn20172201
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+
+3. Relational algebra operators
+•Divides a dividend relation R1 or degree m+nby a divisor relation R2 of 
+degree n, and produces a quotient relation of degree m. 
+3.5. Division
+a
+x
+z
+a
+a
+a
+b
+c
+x
+y
+z
+x
+y
+:
+
+3. Relational algebra operators
+•List student_idwho enroll in all subjects.
+subject
+subject_idnamecredit
+percentage_
+final_exam
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+enrollment
+student_idsubject_idsemester
+midterm_
+score
+final_
+score
+20160001IT11102017198.5
+20160001IT3080201728
+20160001IT30902017269
+20160001IT4857201727.59
+20160001IT48662017279
+20160002IT3080201729
+20160003IT11102017176
+20160004IT11102017165
+
+3. Relational algebra operators
+•List student_idwho enroll in all subjects.
+subject
+subject_idnamecredit
+percentage_
+final_exam
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+enrollment
+student_idsubject_idsemester
+midterm_
+score
+final_
+score
+20160001IT11102017198.5
+20160001IT3080201728
+20160001IT30902017269
+20160001IT4857201727.59
+20160001IT48662017279
+20160002IT3080201729
+20160003IT11102017176
+20160004IT11102017165
+
+subject_id
+(subject)
+
+student_id, subject_id
+(enrollement)
+
+3. Relational algebra operators
+•List student_idwho enroll in all subjects.
+enrollment
+student_idsubject_idsemester
+midterm_
+score
+final_
+score
+20160001IT11102017198.5
+20160001IT3080201728
+20160001IT30902017269
+20160001IT4857201727.59
+20160001IT48662017279
+20160002IT3080201729
+20160003IT11102017176
+20160004IT11102017165
+(
+student_id, subject_id
+(enrollement))
+:
+:
+subject
+subject_idnamecredit
+percentage_
+final_exam
+IT1110Tin họcđạicương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+(
+subject_id
+(subject))
+Result 
+student_id
+20160001
+
+4. Common extension
+4.1. Natural join
+4.2. Outer join
+4.3. Aggregation
+
+4. Common extension
+•Special join operation with equal join condition on their common attributes, 
+noted *
+4.1. Natural join
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+student
+student_idfirst_namelast_namedob...clazz_id
+20160001Ngọc AnBùi3/18/1987...
+20160002AnhHoàng5/20/1987...20162101
+20160003Thu HồngTrần6/6/1987...20162101
+20160004Minh AnhNguyễn5/20/1987...20162101
+20170001Nhật ÁnhNguyễn5/15/1988...20172201
+results
+student_idfirst_namelast_namedob...clazz_idNamelecturer_idMonitor_id
+20160002AnhHoàng5/20/1987...20162101
+CNTT1.01-K610200120160003
+20160003Thu HồngTrần6/6/1987...20162101
+CNTT1.01-K610200120160003
+20160004Minh AnhNguyễn5/20/1987...20162101
+CNTT1.01-K610200120160003
+20170001Nhật ÁnhNguyễn5/15/1988...20172201
+CNTT2.01-K620200220170001
+
+4. Common extension
+•Outer join left 
+4.2. Outer join
+•Outer  join right 
+ar
+br
+cv
+x
+x
+null
+ar
+br
+cv
+rx
+sy
+tz
+ar
+br
+null
+s
+x
+x
+y
+ar
+br
+cv
+rx
+sy
+tz
+null
+tz
+
+4. Common extension
+•Example of left-outer join: List all students and class information if any
+4.2. Outer join
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+student
+student_idfirst_namelast_namedob...clazz_id
+20160001NgọcAnBùi3/18/1987...
+20160002AnhHoàng5/20/1987...20162101
+20160003Thu HồngTrần6/6/1987...20162101
+20160004Minh AnhNguyễn5/20/1987...20162101
+20170001Nhật ÁnhNguyễn5/15/1988...20172201
+results
+student_idfirst_namelast_namedob...clazz_idNamelecturer_idMonitor_id
+20160001NgọcAnBùi3/18/1987
+20160002AnhHoàng5/20/1987...20162101
+CNTT1.01-K610200120160003
+20160003Thu HồngTrần6/6/1987...20162101
+CNTT1.01-K610200120160003
+20160004Minh AnhNguyễn5/20/1987...20162101
+CNTT1.01-K610200120160003
+20170001Nhật ÁnhNguyễn5/15/1988...20172201
+CNTT2.01-K620200220170001
+
+4. Common extension
+•Aggregation
+G
+1
+, G
+2
+, ... G
+n
+isa listof attributeson which to group F
+1 
+(A
+1
+), F
+2 
+(A
+2
+),...F
+n 
+(A
+n
+) isa 
+listof aggregationfunctionon attributeA
+1
+, A
+2
+,... A
+n
+4.3. Aggregation
+G
+1
+, G
+2
+, ... G
+n
+GF
+1
+(A
+1
+), F
+2
+(A
+2
+),....F
+n
+(A
+n
+) (R)
+
+4. Common extension
+•Example of Aggregation
+4.3. Aggregation
+G
+student_id
+Gcount(subject_id) (enrollment)
+enrollment
+student_idsubject_idsemester
+midterm_
+score
+final_
+score
+20160001IT11102017198.5
+20160001IT3080201728
+20160001IT30902017269
+20160001IT4857201727.59
+20160001IT48662017279
+20160002IT3080201729
+20160003IT11102017176
+20160004IT11102017165
+results
+student_id
+count(subject_id)
+201600015
+201600021
+201600031
+201600041
+
+4. Common extension
+•Example of Aggregation
+4.3. Aggregation
+Gcount(student_id) (student)
+student
+student_idfirst_namelast_namedob...clazz_id
+20160001Ngọc AnBùi3/18/1987...
+20160002AnhHoàng5/20/1987...20162101
+20160003Thu HồngTrần6/6/1987...20162101
+20160004Minh AnhNguyễn5/20/1987...20162101
+20170001Nhật ÁnhNguyễn5/15/1988...20172201
+5
+value not a relation
+
+Remark
+•Relational algebra
+–operators 
+–expressions 
+•Set operators
+•Relational algebraic operators 
+•Common extension: not standard 
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Unary operator has 2 input  relations
+Example
+A.True
+B.False
+AnswerB
+FeedbackUnary operator has only 1 input
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+The result of a selection is
+Example
+A.A relation 
+B.A value
+AnswerA
+Feedback
+The result of any operation/expression except some 
+aggregation is a relation
+
+Quiz 2.
+Quiz Number3Quiz Type
+OXExample Select 
+Question
+The result of an aggregation can be 
+Example
+A.A relation 
+B.A value
+C.Both 
+AnswerC
+Feedback
+For an aggregation over the whole input relation, the 
+result will be a value, otherwise it is a relation
+
+Quiz 2.
+Quiz Number4Quiz Type
+OXExample Select 
+Question
+The result of an algebraic expression can be 
+Example
+A.A relation 
+B.A value
+C.Both 
+AnswerC
+Feedback
+For an aggregation over the whole input relation, the 
+result will be a value, otherwise it is a relation
+
+Summary
+1.Introduction to relational algrebra
+•Procedural langue 
+2.Set operators
+•Union, intersection, difference
+3.Relational operators
+•Projection, Selection, Rename, Join
+4.Common extensions
+•Natural join, Outer join, Aggregation
+
+Congratulation! 
+You’ve already completed the 3
+th
+lesson of Database
+reference
+Next lesson guide... 
+•Elmasri, Ramez, and ShamkantNavathe. Fundamentals of database systems. 
+Addison-Wesley Publishing Company, 2010.
+•Garcia-Molina, Hector. Database systems: the complete book. Pearson Education 
+India, 2008.
+•Ramakrishnan, Raghu, and Johannes Gehrke. Database management systems. 
+McGraw Hill, 2000.
+Structured Query Language

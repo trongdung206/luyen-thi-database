@@ -1,0 +1,489 @@
+Lesson 6. Constraints and Triggers
+Dr. Nguyen ThiOanh
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.Constraints
+2.Triggers
+Upon completion of this lesson, students will be able to: 
+1.Well known about different constraints and define them correctly
+2.Understand triggers: What is a trigger? how it works ? When using?
+3.Define simple triggers
+
+Keyword
+Description
+Constraints
+Constraints are the rules enforced on the data columns of a table. C
+onstraints could be either on a column level or a table level
+Triggers
+Atriggeris a SQL procedure that initiates an action (i.e., fires an acti
+on) when an event (INSERT, DELETE or UPDATE) occurs. They ar
+e stored in and managed by the DBMS
+PL/SQL
+Procedural Language/Structured Query Language isOracle Corpora
+tion'sproceduralextensionforSQLand theOracle relational databa
+se
+Keywords
+
+1. Introduction 
+DBMS Server
+Students
+Studying
+Teachers
+Student
+Clazz
+Enrollment
+Subject
+...
+Applications
+Integrity of the 
+information?
+
+1. Introduction 
+⚫Database Schema
+student(student_id, first_name,last_name, dob, gender,
+address, note, email, clazz_id)
+clazz(clazz_id, name, lecturer_id, monitor_id, number_students)
+subject(subject_id, name, credit, percentage_final_exam)
+enrollment(student_id, subject_id, semester, midterm_score, final_score)
+lecturer(lecturer_id, first_name, last_name, dob, gender, address, email)
+teaching(subject_id, lecturer_id)
+grade(code, from_score, to_score)
+
+1. Introduction 
+⚫Constraints and Triggers
+•A constraintis a relationship among data elements that the DBMS 
+is required to enforce
+–Example: key constraints
+•Triggersare only executed when a specified condition occurs, e.g., 
+insertion of a tuple
+–Easier to implement than complex constraints
+
+2. Constraints
+2.1.Keys:PRIMARYKEYvs.UNIQUE
+2.2.Foreignkeys
+2.3.Attribute-basedchecks
+2.4.Tuple-basedchecks
+2.5.Assertions
+
+2. Constraints
+⚫Kinds of Constraints
+•Keys
+•Foreign-key, or referential-integrity
+•Value-basedconstraints
+–Constrain values of a particular attribute.
+•Tuple-basedconstraints
+–Relationship among components
+•Assertions: any SQL booleanexpression
+
+2. Constraints
+•Declaring: similar syntax as primary key
+•Example:
+2.1. Keys: PRIMARY KEY vs. UNIQUE
+CREATETABLEstudent (
+student_idCHAR(8)NOTNULL,
+first_nameVARCHAR(20)NOTNULL,
+last_nameVARCHAR(20)NOTNULL,
+...
+email varchar(50)UNIQUE,
+clazz_idCHAR(8),
+CONSTRAINTstudent_pkPRIMARYKEY(student_id));
+
+2. Constraints
+2.1. Keys: PRIMARY KEY vs. UNIQUE
+PRIMARY KEYUNIQUE KEY
+Number defined on tableOneMultiple
+Null columns allowedNoYes
+Default indexCLUSTEREDNON-CLUSTERED
+PurposeEnforce Entity IntegrityEnforce Unique Data
+Number of columnsOne or more columnsOne or more columns
+Referenced by a Foreign Ke
+y Constraint
+YesYes
+
+2. Constraints
+•Use keyword REFERENCES, either:
+1.After an attribute (for one-attribute keys)
+2.As an element of the schema:
+[CONSTRAINT<name>] FOREIGN KEY (<list of attributes>)
+REFERENCES<relation> (<attributes>)
+•Referenced attributes must be declared PRIMARY KEY or UNIQUE
+2.2. Foreign keys
+⚫Expressing Foreign Keys 
+
+2. Constraints
+2.2. Foreign keys
+⚫Example
+CREATETABLEclazz(
+clazz_idCHAR(8)NOTNULLPRIMARYKEY,
+name VARCHAR(20),... );
+CREATETABLEstudent (
+student_idCHAR(8)NOTNULL,
+...,
+clazz_idCHAR(8),
+CONSTRAINTstudent_pkPRIMARYKEY(student_id));
+ALTERTABLEstudent ADDCONSTRAINTstudent_fk_class
+FOREIGNKEY(clazz_id)REFERENCESclazz(clazz_id);
+
+2. Constraints
+•An insert or update to studentthat introduces a non-existent clazz_id
+(clazz_idvalue is not found in clazz)
+➔Reject
+•A deletion or update to clazzthat removes a clazz_idvaluefound in 
+some tuples of student?
+–Default: reject the modification
+–Cascade: make the same changes in student
+–Set NULL: change clazz_idin studentto NULL
+2.2. Foreign keys
+⚫Enforcing constraint
+
+2. Constraints
+2.2. Foreign keys
+⚫Choosing policy
+ALTERTABLEstudent
+ADDCONSTRAINTstudent_fk_classFOREIGNKEY
+(clazz_id)REFERENCESclazz(clazz_id)
+ON DELETE SET NULL
+ON UPDATE CASCADE;
+
+2. Constraints
+•Constraints on the value of a particular attribute
+–Add CHECK(<condition>)to the declaration for the attribute or add as 
+relation-schema element
+–The condition may use the name of the attribute, but any other relation or 
+attribute name must be in a subquery
+•Example:
+2.3. Attribute-based checks
+⚫Declaring
+CREATETABLEstudent (
+student_idCHAR(8)NOTNULLPRIMARYKEY, ...,
+gender CHAR(1),
+clazz_idCHAR(8)CHECK(clazz_idIN(SELECTclazz_idFROMclazz)),
+CONSTRAINTstudent_chk_genderCHECK(gender ='F'ORgender ='M'));
+
+2. Constraints
+•Only when a value for that attribute is inserted or updated
+2.3. Attribute-based checks
+⚫Timing of checks
+CREATETABLEstudent (
+student_idCHAR(8)NOTNULLPRIMARYKEY, ...,
+gender CHAR(1),
+clazz_idCHAR(8)CHECK(clazz_idIN(SELECT
+clazz_idFROMclazz)),
+CONSTRAINTstudent_chk_genderCHECK(gender ='F'
+ORgender ='M'));
+Not checked if a class is deleted 
+from clazz
+
+2. Constraints
+•CHECK (<condition>)may be added as a relation-schema element.
+•The condition may refer to any attributeof the relation
+–But other attributes or relations require a subquery
+•Timing of checks: on insert or update only.
+2.4. Tuple-based checks
+CREATETABLEgrade(
+code CHAR(1)NOTNULL,
+from_scoreDECIMAL(3,1)NOTNULL,
+to_scoreDECIMAL(3,1)NOTNULL, ...,
+CONSTRAINTgrade_chk_toScoreCHECK(to_score>
+from_score));
+
+2. Constraints
+•Database-schema elements, like relations or views
+•Defined by:
+CREATE ASSERTION <name>
+CHECK(<condition>);
+•Condition may refer to any relation or attribute in the database schema
+•Drop an assertion:
+DROP ASSERTION <assertion name>;
+2.5. Assertions 
+⚫Declaring
+
+2. Constraints
+2.5. Assertions 
+⚫Example
+CREATEASSERTIONteachingSubjectCHECK(
+(SELECTCOUNT(*)FROMteaching)>=
+(SELECTCOUNT(*)FROMsubject));
+CREATEASSERTIONnumberStdInClass CHECK(
+NOTEXISTS(
+SELECT*FROMclazz c
+WHEREnumber_students <>
+(SELECTcount(*)FROMstudent 
+WHEREclazz_id =c.clazz_id)
+)
+);
+
+2. Constraints
+•In principle, we must check every assertion after every modification
+to any relationof the database
+•A clever systemcan observe that only certain changes could cause a 
+given assertion to be violated
+–No change to studentcan affect teaching Subject 
+–Neither can an insertion to teaching
+•Very hard to implement assertions efficiently
+2.5. Assertions 
+⚫Timing of Assertion Checks
+
+3. Triggers
+3.1.Whatisadatabasetrigger?
+3.2.TriggerDefinition
+3.3.Usingtriggers
+3.4.Examples
+
+3.1. What is a database trigger?
+•Assertions 
+–powerful, 
+–but the DBMS often can’t tell when they need to be checked
+•Attribute-and tuple-based checks
+–checked at known times, 
+–but are not powerful
+•Triggers let the user decide when to check for any condition
+⚫Motivation
+3. Triggers
+
+3.1. What is a database trigger?
+•A trigger defines an operation that is performed when a specific event occurs on 
+a relation: 
+–inserts a new record / updates an existing record / deletes a record
+•Trigger functions have access to special variablesfrom the database engine 
+•Called also ECA rules (Event-Condition-Action)
+–Event: type of database modification 
+–Condition: Any SQL Boolean-valued expression
+–Action: Any SQL statements
+⚫ECA Rules
+3. Triggers
+
+3.1. What is a database trigger?
+•Constraint: when a new studentis inserted into student relation, the number of 
+students in his classmust be increased
+student(student_id, first_name,last_name, dob, gender, address, note, email, clazz_id)
+clazz(clazz_id, name, lecturer_id, monitor_id, number_students)
+⚫Example
+3. Triggers
+CREATETRIGGERclazz_changes_tg
+AFTERINSERTONstudent
+REFERENCING NEW ROW AS nnn
+FOREACHROW
+WHEN(nnn.clazz_idIS NOT NULL)
+BEGIN
+updateclazz
+setnumber_students=number_students+1
+whereclazz_id=nnn.clazz_id;
+END;
+Event
+Condition
+Action
+
+3.2. Trigger Definition
+•Creating a trigger:
+•Dropping a trigger:
+⚫Syntax
+3. Triggers
+CREATE[ORREPLACE]TRIGGER<trigger_name>
+{BEFORE|AFTER|INSTEADOF}
+{INSERT|DELETE |UPDATE [OF<attribute_name>]}
+ON<table_name>
+REFERENCING {NEW | OLD} {ROW | TABLE} AS <name>
+[FOREACHROW]
+[WHEN(<condition>) ]
+BEGIN
+<trigger body goes here >
+END;
+DROP TRIGGER<trigger_name>;
+
+3.2. Trigger Definition
+•AFTER, BEFORE, INSTEAD OF:
+–AFTER, BEFORE: used for tables / views
+–INSTEAD OF: used only for views
+•A way to execute view modifications: triggers translate them to 
+appropriate modifications on the base tables
+•INSERT, DELETE, UPDATE , UPDATE OF 
+–UPDATE OF <colums>: update on a particular column
+⚫Event
+3. Triggers
+
+3.2. Trigger Definition
+•Row-level trigger:
+–Indicated by option FOR EACH ROW
+–Trigger executes once for each modified tuple
+•Statement-level trigger: 
+–Without option FOR EACH ROW or with FOR EACH STATEMENT
+–Trigger execute once for a SQL statement, regardless how many 
+tuples are modified
+⚫Triggers level
+3. Triggers
+
+3.2. Trigger Definition
+•INSERTstatements imply a new tuple (for row-level) or new table (for 
+statement-level)
+–The table is the set of inserted tuples
+•DELETEimplies an old tuple or table
+•UPDATEimplies both
+•Refer to these by
+REFERENCING[NEW| OLD] [TUPLE| TABLE] AS<name>
+•Each DBMS has its own implementation, REFERENCING may not used:
+–Access directly to specialvariables from the database engine: NEW, 
+OLD,...
+⚫REFERENCING
+3. Triggers
+
+3.2. Trigger Definition
+•Any boolean-valuedcondition
+•Evaluated on the database as it would exist before or after the triggering 
+event, depending on whether BEFORE or AFTER is used.
+–But always before the changes take effect.
+•Access the new/old tuple/table through the names in the REFERENCING 
+clause
+⚫Condition
+3. Triggers
+
+3.2. Trigger Definition
+•Can be more than one SQL statement:
+–Surrounded by BEGIN .. END
+•Language: 
+–Simple SQL statements
+–Extentionof SQL: procedural languages, depends on each DBMD
+•PL/SQL (Oracle), PL/pgSQL(PostgreSQL), T-SQL(SQL Server) ,..
+⚫Action
+3. Triggers
+
+3.3. Using triggers
+•Auditingdata modification (keeping history of data), providingtransparent 
+event logging
+•Validation and business security checkingif so is desired 
+–Eg.column formatting before and after inserts into database
+•Enforcing complex integrity constraints
+•Enforcing complex business rules
+•Maintaining replicate tables
+•Building complex views that are updatable
+•...
+⚫When?
+3. Triggers
+
+3.3. Using triggers
+•Do notdefine triggers that duplicate database features
+–do not define triggers to reject bad data if you can do the same checking 
+through constraints
+•Use triggers only for centralized, global operations that must fire for the 
+triggering statement, regardless of which user or database application issues       
+the statement
+•Do notcreate recursive triggers
+•Use triggers onDATABASEjudiciously (server error, logon, logoff,...): 
+–they are executed for every user every time the event occurs on which the 
+trigger is created
+⚫Guidelines for designing triggers
+3. Triggers
+
+3.4. Examples
+•Add a new column in clazzrelation
+•Create a trigger onstudent relation
+⚫Oracle
+3. Triggers
+altertableclazz
+addcolumnnumber_studentsintegernotnulldefault0;
+CREATETRIGGERclazz_changes_tg
+AFTERUPDATEONstudent
+FOREACHROW
+WHEN(:NEW.clazz_id<>:OLD.clazz_id)
+BEGIN
+updateclazzsetnumber_students=number_students+1
+whereclazz_id=:NEW.clazz_id;
+updateclazzsetnumber_students=number_students-1
+whereclazz_id=:OLD.clazz_id;
+END;
+
+3.4. Examples
+⚫PostgreSQL
+3. Triggers
+CREATEFUNCTIONpublic.tg_fnc_change_clazz()
+RETURNStrigger LANGUAGE'plpgsql' AS$$
+BEGIN
+updateclazzsetnumber_students=number_students+1
+whereclazz_id=NEW.clazz_id;
+updateclazzsetnumber_students=number_students-1
+whereclazz_id=OLD.clazz_id;
+returnNEW;
+END; $$
+CREATETRIGGERtg_af_update_clazz
+AFTERUPDATEOFclazz_id
+ONstudent
+FOREACHROW
+EXECUTEPROCEDUREpublic.tg_fnc_change_clazz();
+
+Remark
+•Constraints, Assertions, Triggers:
+–How to declare
+–Timing of checks
+–Differences
+•Only use them if you really need to, especially triggers
+•Each DBMS has its own variation in implementation:
+–Options
+–Syntax: triggers as an example  
+➔Reading documentation for each DBMS installed
+
+Quiz 1.
+Quiz 
+Number
+1Quiz Type
+OXExample Select 
+QuestionHow many attributes are there in one unique key?
+Example
+A.Only one
+B.One, two or more
+AnswerB
+Feedback
+As other constraints, each constraint can have many attributes
+
+Quiz 2.
+Quiz 
+Number
+2Quiz Type
+OXExample Select 
+Question
+A trigger can be explicitly called by user?
+Example
+A.Yes
+B.No
+Answer
+B
+Feedback
+No, trigger is invoked by an event occurring inside database engine. 
+You can not explicitly invoke it
+
+Quiz 2.
+Quiz 
+Number
+3Quiz Type
+OXExample Select 
+Question
+Application users know while a trigger is executed?
+Example
+A.Yes
+B.No
+Answer
+B
+Feedback
+Trigger is invoked by database engine, it is transparent to users
+
+Summary
+1.Introduction
+•Why we need constraints and triggers?
+2.Constraints
+•Keys
+•Foreigner key
+•Check constraints
+•Assertion
+3.Triggers
+•Motivation
+•Triggers definition
+•Using triggers
+
+Congratulation! 
+You’ve already completed the lesson 6 of Database
+reference
+Next lesson guide... 
+•Hector Garcia-Molina, Jeffrey D. Ullman, Jennifer Widom. Database Systems: The 
+Complete Book. Pearson Prentice Hall. the 2nd edition. 2008: Chapter 7
+•Nguyen Kim Anh, Nguyênlýcáchệcơsởdữliệu, NXB Giáodục. 2004: Chương7
+Entity Relationship Model

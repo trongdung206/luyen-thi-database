@@ -1,0 +1,700 @@
+Lesson 4. Structured Query Language –part 1
+Dr. Nguyen ThiOanh
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.IntroductiontoSQL
+2.DefinitionaRelationschema
+3.DataManipulation
+Upon completion of this lesson, students will be able to: 
+1.Have notions about the SQL language
+2.Use SQL to define a relation schema in a database
+3.Use SQL to populate a table with rows, update / delete data and to 
+retrieve data from a table
+
+Keyword
+Description
+DBMS
+Database Management System: system software for creating and managin
+gdatabases. The DBMS provides users and programmers with a systematic 
+way to create, retrieve, update and managedata
+CREATE TABLE
+SQL statement to define a table into a database
+ALTER TABLE
+SQL statement to modify table structure if needed (add /delete/modify 
+column(s), add/remove constraint(s))
+INSERT/UPDATE/ 
+DELETE
+SQL statements to add new record to a table; 
+to change the data of one or more records in a table; 
+to remove single record or multiple records from a table
+SELECT
+SQL statement to retrieve data from a database
+Keywords
+
+1. Introduction to SQL
+DBMS Server
+DB Administrator
+Client-applications 
+(in C#, Java, php, ...)
+End-users
+Programmer 
+(C#, Java, php, ..)
+Data manipulation .. ?
+Table/view definition, 
+constraint declaration,...
+Standard Languages 
+(Ex.: SQL)
+Which 
+language?
+
+1. Introduction to SQL
+•1975: SEQUEL: System-R
+•1976: SEQUEL 2
+•1978/79: SQL (Structured Query Language) (used in System-R) 
+•SQL1: The first standard for SQL defined in 1986; adopted as an international by Standards 
+Organisation (ISO) in 1987.
+•1992: SQL2: revised version of the processor (also called SQL 92); adopted as the formal 
+standard language for defining and manipulating relational database.
+•1999: SQL3: extension with additional features such as user-defined data types, 
+triggers, user-defined functions and other Object Oriented features.
+•New versions of the standard were published in 2003, 2006, 2008, 2011, 2016: more 
+additional features: XML-based features, instead of triggers, ...
+1.1. Brief history of SQL
+
+1. Introduction to SQL
+•Data Definition Language (DDL)
+–define the logical schema (relations, views...)  and storage schema stored in 
+a Data Dictionary
+•Data Manipulation Language (DML)
+–Manipulative populate schema, update database
+–Retrieval  querying content of a database 
+•Data Control Language (DCL)
+–permissions, access control...
+1.2. Languages
+
+2. Definition a Relation Schema
+•Example: Education database
+student(student_id,first_name,last_name,dob,gender,address,note,clazz_id)
+subject(subject_id,name,credit,percentage_final_exam)
+lecturer(lecturer_id,first_name,last_name,dob,gender,address,email)
+teaching(subject_id,lecturer_id)
+grade(code,fromScore,toScore)
+clazz(clazz_id,name,lecturer_id,monitor_id)
+enrollment(student_id,subject_id,semester,midterm_score,final_score)
+•Detailed description for relation/table enrollment
+Attribute nameTypeNOT NULLDescription
+student_idCHAR(8)YesStudentidentificationcode.FOREIGNKEYreferencestoStudent(student_id)
+subject_idCHAR(6)YesSubjectcode.FOREIGNKEYreferencestoSubject(subject_id)
+semesterCHAR(5)YesAnnualsemester:'20171','20172','20173',...
+midterm_scoreFloatNoScoreofmid-termexam.DOM=[0,10]and(midtermScoremod0.5)mustbe0
+final_scoreFloatNoScoreoffinalexam.DOM=[0,10](finalScoremod0.5)mustbe0
+PRIMARYKEY={student_id,subject_id,semester}
+
+2. Definition a Relation Schema
+2.1. Creating a Simple Table 
+•Syntax:
+CREATETABLE<table_name>(
+<col1> <type1>(<size1>)[NOTNULL] [DEFAULT <value>],
+<col2> <type2>(<size2>)[NOTNULL],
+...,
+[[CONSTRAINT<constraint_name>]<constraint_type>clause], ...);
+•Example:
+CREATETABLEstudent(
+student_idCHAR(8)NOTNULL,
+first_nameVARCHAR(20)NOTNULL,
+last_nameVARCHAR(20)NOTNULL,
+dob DATENOTNULL,
+gender CHAR(1), address VARCHAR(30),
+note TEXT, class_idCHAR(8) );
+
+2. Definition a Relation Schema
+•Ordinary identifiers:
+–Must begin with a letter
+–Contain only: letters (a...z), underscore (_), and digits (0...9)
+–No longer than 32 characters
+•Delimited identifiers:
+–Identifiers surrounded by double quotation marks (") 
+–Can contain any characters
+⚫Naming conventions
+2.1. Creating a Simple Table 
+
+2. Definition a Relation Schema
+•Have meaning, not so long, use common abbreviations if needed: 
+–use student, firstname;  
+–not table1, abc, fw12re, student_of_the_school...
+•Avoid quotes: student; not "Student" or "All Students"
+•Use lowercase, underscores separate words: 
+–Use firstname/ first_name; 
+–not "firstName"
+•Avoid reserved words (keywords): 
+–data types are not object names : not use text, integer, ... as object names
+–Not use table, user, ... as object names
+•Tables/ Views should have singular names, not plural: student; not students
+⚫Naming conventions
+2.1. Creating a Simple Table 
+
+2. Definition a Relation Schema
+⚫Data Types (SQL 92)
+booleanlogical boolean (true/false)
+character(n)fixed-length character string
+varchar(n)variable-length character string
+smallintsigned two-byte integer
+int, integersigned 4-byte integer
+float(p)floating-point number with precision p
+real, double precisiondouble-precision floating-point number
+decimal(p,s), 
+numeric(p,s)
+user-specified precision, exact; recommended for storing monetary amounts
+p: number of digits in the whole number, s: number of digits after the decimal point.
+datecalendar date without time of day
+timetime of day
+timestamp with time zonedate/time
+2.1. Creating a Simple Table 
+
+2. Definition a Relation Schema
+•NULL:
+–Attribute does not have a known value
+–NULL value means "I don't known" 
+•NOT NULL:
+–Attribute must have a known value
+•Default value:
+–the value appears by default in a column if no other value is known
+⚫NULL, NOT NULL, Default value
+2.1. Creating a Simple Table 
+
+2. Definition a Relation Schema
+2.2. Constraints
+•EntityIntegrity:
+–No duplicate tuples: PRIMARY KEY constraint
+–Valide values on a attributeor betweenattributesin a tuple: CHECKconstraint
+•Referential Integrity:
+–Make sure that values of some attributes must make sens: FOREIGN KEY 
+constraint
+
+2. Definition a Relation Schema
+2.2. Constraints
+•Syntax:
+[CONSTRAINT<constraint_name>]PRIMARYKEY(<fk1>,<fk2>,...)
+•A relation may have only one primary key
+Table:Clazz(clazz_id, name, lecturer_id, monitor_id)
+SQL:
+CREATETABLEclazz(
+clazz_idCHAR(8)NOTNULL,
+name VARCHAR(20),
+lecturer_idCHAR(5),
+monitor_idCHAR(8),
+CONSTRAINTclazz_pkPRIMARYKEY(clazz_id));
+⚫PRIMARY KEY
+
+2. Definition a Relation Schema
+2.2. Constraints
+⚫PRIMARY KEY
+Table:Clazz(clazz_id, name, lecturer_id, monitor_id)
+SQL:
+CREATETABLEclazz(
+clazz_idCHAR(8)NOTNULL PRIMARYKEY,
+name VARCHAR(20),
+lecturer_idCHAR(5),
+monitor_idCHAR(8) );
+CREATETABLEclazz(
+clazz_idCHAR(8)NOTNULL,
+name VARCHAR(20),
+lecturer_idCHAR(5),
+monitor_idCHAR(8),
+PRIMARYKEY(clazz_id));
+IIfprimary 
+key has only 
+one 
+attribute
+
+2. Definition a Relation Schema
+2.2. Constraints
+•Syntax:
+[CONSTRAINT<constraint_name>]CHECK<condition>
+•Declaring check constraint when defining table
+Table: student(student_id, first_name, last_name, dob, gende, address,
+note, clazz_id)
+SQL: CREATETABLEstudent (
+student_idCHAR(8)NOTNULL,
+first_nameVARCHAR(20)NOTNULL, last_nameVARCHAR(20)NOTNULL,
+dob DATENOTNULL, gender CHAR(1), address VARCHAR(30),
+note TEXT, clazz_idCHAR(8),
+CONSTRAINTstudent_pkPRIMARYKEY(student_id),
+CONSTRAINTstudent_chk_dobCHECK(gender='F'ORgender='M'));
+⚫CHECK
+
+2. Definition a Relation Schema
+2.2. Constraints
+•Syntax:
+[CONSTRAINT<constraint_name>]FOREIGNKEY(<fk1>,<fk2>,...)
+REFERENCES<tab>(<k1>,<k2>,...)
+[ON UPDATE <option>][ON DELETE <option>]
+•Options:
+–CASCADE
+•Delete/update all matching foreign key tuples
+–NO ACTION / RESTRICT
+•can’t delete primary key tuple whilst a foreign key tuple matches
+•default action
+–SET NULL
+⚫FOREIGN KEY
+
+2. Definition a Relation Schema
+2.2. Constraints
+•Declaring check constraint when defining table
+Table:Clazz(clazz_id, name, lecturer_id, monitor_id)
+SQL:
+CREATETABLEclazz(
+clazz_idCHAR(8)NOTNULL,
+name VARCHAR(20), lecturer_idCHAR(5),
+monitor_idCHAR(8),
+CONSTRAINTclazz_pkPRIMARYKEY(clazz_id),
+CONSTRAINTclazz_fk_studentFOREIGNKEY(monitor_id)REFERENCES
+student(student_id));
+⚫FOREIGN KEY
+
+2. Definition a Relation Schema
+2.3. Modifying Relation Schema
+•Addcolumn(s)
+ALTERTABLE<table_name>ADDCOLUMN
+<column_name><datatype>[NOTNULL][DEFAULT<default_value>];
+•Deletecolumn(s)
+ALTERTABLE<table_name>DROPCOLUMN<column_name>;
+•Modifycolumn(s)
+ALTERTABLE<table_name>CHANGECOLUMN<column_name> <datatype>;
+•Examples:
+ALTERTABLEstudent ADDCOLUMN
+urgence_contact CHAR(15)DEFAULT'(+84)000-000-000';
+ALTERTABLEstudent DROPCOLUMNurgence_contact;
+⚫Columns
+
+2. Definition a Relation Schema
+2.3. Modifying Relation Schema
+•Addnew constraint(s)
+ALTERTABLE<table_name>
+ADDCONSTRAINT<constraint_name><constraint_type>clause;
+Example:
+ALTERTABLEstudentADDCONSTRAINTstudent_fk_clazz
+FOREIGNKEY(clazz_id)REFERENCESclazz(clazz_id);
+•Deleteexistingconstraints
+ALTERTABLE<table_name>DROPCONSTRAINT<constraint_name>;
+Example:
+ALTERTABLEstudent DROPCONSTRAINTstudent_fk_clazz;
+⚫Constraints
+
+2. Definition a Relation Schema
+2.4. Drop a Relation from Database
+•Syntax: DROPTABLE<table_name> [CASCADE | RESTRICT];
+–CASCADE: allows to remove all dependent objects together with the 
+table automatically
+–RESTRICT: refuses to drop table if there is any object depends on it; 
+default value
+B
+ở
+và slide sau
+
+2. Definition a Relation Schema
+2.4. Drop a Relation from Database
+•Example:
+DROPTABLEstudent;
+DROPTABLEstudent CASCADE;
+
+3. Data Manipulation
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+student
+student_idfirst_namelast_namedobgenderaddressnoteclazz_id
+20160001Ngọc AnBùi3/18/1987M15 Lương Định Của,Đ. Đa, HN20162101
+20160002AnhHoàng5/20/1987M513 B8 KTX BKHN20162101
+20160003Thu HồngTrần6/6/1987F15 Trần Đại Nghĩa, HBT, Hà nội20162101
+20160004Minh AnhNguyễn5/20/1987F513 TT Phương Mai, Đ. Đa, HN20162101
+20170001Nhật ÁnhNguyễn5/15/1988F214 B6 KTX BKHN20172201
+20170002Nhật CườngNguyễn10/24/1988M214 B5 KTX BKHN20172201
+20170003Nhật CườngNguyễn1/24/1988M214 B5 KTX BKHN20172201
+20170004Minh ĐứcBùi1/25/1988M214 B5 KTX BKHN20172201
+Adding new student / new class?
+Modifying address?
+Deleting student data?
+Retrieving list of all students?
+
+3. Data Manipulation
+3.1. Insertion
+•Syntax:
+INSERTINTO<table1>[(<col1>,<col2>,...)]VALUES(<exp1>,<exp2>,...);
+INSERTINTO<table1>[(<col1>,<col2>,...)]
+SELECT<col1>, <col2>,...
+FROM<tab1>,<tab2>,...
+WHERE<condition>;
+•Examples:
+INSERTINTOclazz(clazz_id,name)VALUES('20162101','CNTT1.01-K61');
+INSERTINTOclazz(name, clazz_id)VALUES('CNTT2.02-K62', '20172202');
+INSERTINTOclazzVALUES('20172201','CNTT2.01-K62', NULL, NULL);
+
+3. Data Manipulation
+3.2. Deletion, Update
+•Deletion:
+DELETEFROM<table_name> [WHERE<condition>];
+DELETEFROMstudent WHEREstudent_id  = '20160002';
+•Update:
+UPDATE<table_name>
+SET<col1> =<exp1>,
+<col2> =<exp2>,...
+[WHERE<condition>];
+UPDATEstudent
+SETaddress ='179 Le Thanh Nghi, HBT, HN'
+WHEREstudent_id= '20170003';
+S
+
+3. Data Manipulation
+3.3. Examples
+INSERT INTO clazzVALUES ('20172201', 'CNTT3.01-K62', NULL, NULL);
+UPDATEclazzSET monitor_id='20160022' WHEREclazz_id= '20162102';
+DELETE FROM clazzWHEREclazz_id= '20162101';
+UPDATEstudent SETgender ='N' WHEREstudent_id= '20160003';
+ERROR: insert or update on table "clazz" violates foreign key constraint "clazz_fk_student" 
+DETAIL: Key (monitor_id)=(20160022) is not present in table "student". SQL state: 23503
+ERROR: update or delete on table "clazz" violates foreign key constraint "student_fk_clazz" on table 
+"student" DETAIL: Key (clazz_id)=(20162101) is still referenced from table "student". SQL state: 23503
+ERROR: new row for relation "student" violates check constraint "student_chk_gender" 
+DETAIL: Failing row contains (20160003, Thu Hồng, Trần, 1987-06-06, N, 15 Trần Đại Nghĩa, HBT, Hà 
+nội, null, 20162101). SQL state: 23514
+ERROR: duplicate key value violates unique constraint "clazz_pk" 
+DETAIL: Key (clazz_id)=(20172201) already exists. SQL state: 23505
+S
+
+3. Data Manipulation
+3.4. Querying data from a table
+•Syntax:
+SELECT<col_1>,<col_2>,... ,<col_n>|*
+FROM<table_name>;
+•Example:
+⚫Retrieving column(s)
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+SELECTname,monitor_id
+FROMclazz;
+Result
+namemonitor_id
+CNTT1.01-K6120160003
+CNTT1.02-K61
+CNTT2.01-K6220170001
+CNTT2.02-K62
+
+3. Data Manipulation
+3.4. Querying data from a table
+•Syntax:
+SELECT<col_1>,<col_2>,... ,<col_n>|*
+FROM<table_name>
+WHERE<condition_expression>;
+•Example:
+⚫Retrieving row(s)
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+SELECT* FROMclazz
+WHERElecture_id= '02001' 
+OR lecture_id= '02002';
+result
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20172201CNTT2.01-K620200220170001
+
+3. Data Manipulation
+3.4. Querying data from a table
+•Think of a tuple variable visiting each tuple of the relation mentioned in FROM 
+clause
+•Check if the “current” tuple satisfies the WHERE clause
+•If so, compute the attributes or expressions of the SELECT clause using the 
+components of this tuple
+⚫Operational Semantics
+SELECT*
+FROMclazz
+WHERElecture_id= '02001'
+OR lecture_id= '02002';
+clazz
+clazz_idnamelecturer_idmonitor_id
+20162101CNTT1.01-K610200120160003
+20162102CNTT1.02-K61
+20172201CNTT2.01-K620200220170001
+20172202CNTT2.02-K62
+Tuple-variable t loops over all tuples
+Check lecture_id
+1
+2
+3
+
+3. Data Manipulation
+3.4. Querying data from a table
+•Comparative operations: =, !=,<>,<, >, <=, >=, IS NULL, IS NOT NULL
+•Logic operation: NOT, AND, OR
+•Otheroperation: BETWEEN, IN, LIKE
+–Digital / string/ date data type 
+•attrBETWEENval1 ANDval2((attr>=val1) and (attr<=val2) )
+•attrIN(val1, val2, ...) ((attr=val1) or (attr=val2) or ... )
+–String data type 
+•LIKE:  _ insteadof one character
+%insteadof anycharacters(string) 
+attrLIKE'_IT%'
+attrLIKE'IT%'
+⚫Condition Expression
+
+3. Data Manipulation
+⚫Examples
+SELECTstudent_id,first_name,dob,address FROMstudent
+WHEREaddress LIKE'%KTX%' ANDgender ='F';
+result
+student_idfirst_namelast_namedobaddress
+20170001Nhật ÁnhNguyễn5/15/1988214 B6 KTX BKHN
+student
+student_idfirst_namelast_namedobgenderaddressnoteclazz_id
+20160001Ngọc AnBùi3/18/1987M15 Lương Định Của,Đ. Đa, HN20162101
+20160002AnhHoàng5/20/1987M513 B8 KTX BKHN20162101
+20160003Thu HồngTrần6/6/1987F15 Trần Đại Nghĩa, HBT, Hà nội20162101
+20160004Minh AnhNguyễn5/20/1987F513 TT Phương Mai, Đ. Đa, HN20162101
+20170001NhậtÁnhNguyễn5/15/1988F214 B6 KTX BKHN20172201
+20170002Nhật CườngNguyễn10/24/1988M214 B5 KTX BKHN20172201
+20170003Nhật CườngNguyễn1/24/1988M214 B5 KTX BKHN20172201
+20170004Minh ĐứcBùi1/25/1988M214 B5 KTX BKHN20172201
+3.4. Querying data from a table
+
+3. Data Manipulation
+⚫Pattern Matching
+•Special character in the pattern: single quote ('), %, _ 
+–Single code (') ➔use double single quote:  titleLIKE'%''%'
+–Symbol %, _ ➔use escape characters:  title LIKE'x%%x_'ESCAPE'x'
+SELECT*FROMsubject
+WHEREname LIKE'%''%';
+result
+subject_idnamecredit....
+LI0001life's happy song5
+LI0002%life's happy song 25
+SELECT*FROMsubject
+WHEREname LIKE'x%%'ESCAPE'x';
+result
+subject_idnamecredit....
+LI0002%life's happy song 25
+3.4. Querying data from a table
+
+3. Data Manipulation
+⚫NULL value
+•Arithmetic operators : 
+NULL +-/x any value ➔NULL
+•Comparative operations: 
+=, !=,<>,<, >, <=, >=with a NULL ➔UNKNOWN
+(UNKNOWN: a truth-value as TRUE, FALSE)
+•Check if an attribute has NULL value:IS NULL, IS NOT NULL
+•Remark: NULL is not a constant 
+–If x is NULL then x + 3 results NULL
+–NULL + 3 : not a legal SQL expression
+
+3. Data Manipulation
+⚫Truth-values: UNKNOWN (1/2), TRUE (1), FALSE (0)
+•Comparative operations: with a NULL →UNKNOWN
+•Logic operation: AND ~MIN, OR ~MAX, NOT(x) ~ 1-x
+•Conditions in WHERE clauses apply on each tuples of some relation  
+➔Only the tuples for which the condition has the TRUE valuebecome part of 
+the answer
+
+3. Data Manipulation
+⚫Examples
+subject
+subject_idnamecreditper..
+IT1110Tin học đại cương460
+IT3080Mạng máy tính370
+IT3090Cơ sở dữ liệu370
+IT4857Thị giác máy tính360
+IT4866Học máy270
+LI0001life's happy song5
+LI0002%life's happy song 25
+SELECT*FROMsubject
+WHEREcredit >= 4 AND     
+percentage_final_exam <= 60;
+SELECT*FROMsubject
+WHEREpercentage_final_exam = NULL;
+result
+subject_idnamecredit....
+result
+subject_idnamecreditper..
+IT1110Tin học đại cương460
+result
+subject_idnamecreditper..
+LI0001life's happy song5
+LI0002%life's happy song 25
+SELECT*FROMsubject
+WHEREpercentage_final_exam IS NULL;
+
+3. Data Manipulation
+⚫Renaming output attributes
+•Syntax:
+SELECT <col_name> AS <alias_name>, <expr> AS<alias_name>...
+FROM... WHERE...
+•Example:
+SELECTsubject_idASid,name,
+credit "ETC"
+FROMsubject;
+•KeywordAS: optional 
+–<alias_name>: used in ORDER BY clause, 
+–<alias_name>:not used in WHERE or HAVING clauses
+result
+idnameETC
+IT1110Tin học đại cương4
+IT3080Mạng máy tính3
+IT3090Cơ sở dữ liệu3
+IT4857Thị giác máy tính3
+IT4866Học máy2
+LI0001life's happy song5
+LI0002%life's happy song 25
+
+Remark
+•Each DBMS has its own implementation. So the syntax for each 
+statement can vary from one database system to another: 
+–Meaning of special characters used (%, _, *, ", '), 
+–less or more options
+–standard part & extension part
+•More options for each statement: see documentations of the DBMS 
+used in your system
+
+Practices
+•Installinga DBMS
+•Definingall relation schemasof Education database
+•Do not forgetconstraints
+•Insertingdata intoeachtable: 
+–a lot of errorswill be raised but it is good, try to understand these errors and 
+correct them
+–Checking if defined constraints work
+•Available documents: 
+–detailed description for all tables the database
+–Tutorial of the installed DBMS 
+–A demosqlscriptto definethisdatabase(avaiablebeforethe nextlession)
+
+QUIZ (For Quiz 1, 2, 3)
+Given table defined as follows:
+CREATETABLEsubject (
+subject_idCHAR(6)NOTNULL,
+name VARCHAR(30)NOTNULL, credit INTNOTNULL,
+percentage_final_examINTDEFAULT 70,
+CONSTRAINTsubject_pkPRIMARYKEY(subject_id),
+CONSTRAINTsubject_chk_creditCHECK(credit >=1ANDcredit <=5),
+CONSTRAINTsubject_chk_percentageCHECKpercentage_final_exam
+BETWEEN0AND100));
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Suppose that we execute this insert statement:
+INSERTINTOsubject(subject_id,name,credit)VALUES
+('IT3091','ThựchànhCSDL',6);
+What are values assigned to attribute credit and 
+percentage_final_examof new row inserted into database?
+Example
+A. (6, 70)
+B. (6, NULL)
+C. (NULL 70)
+D. No new row inserted into the database
+AnswerD
+Feedback
+The check constraint subject_chk_creditis violated
+
+Quiz 2.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Suppose that we execute this insert statement:
+INSERTINTOsubject(subject_id,name)VALUES('IT101
+0','Tin họcđạicương');
+What's happen?
+Example
+A. A row inserted successfully
+B. Error raised
+AnswerB
+Feedback
+Error: null value in column "credit" violates not-nu
+ll constraint
+
+Quiz 3.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Given two queries, do they alway give the same output ?
+SELECT*FROMsubject
+WHEREpercentage_final_exam >= 60
+OR percentage_final_exam < 60 ;
+SELECT*FROMsubject;
+A.Yes
+B.No
+Example
+A.True
+B.False
+Answer
+B
+Feedback
+The first query doesn't give tuples that have NULL in percentage_final_exam.
+The second one gives all tuples existing in the relation
+
+Quiz 4.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+For each table we must define a primary key ?
+Example
+A.True
+B.False
+AnswerB
+Feedback
+A table may have no primary key.
+If you do not define primary key for the table, DBMS can n
+ot help you to check duplicated values/ rows problem.
+So, each table should have its primary key.
+
+Quiz 5.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+How many foreign keys and primary keys can we define for a table?
+Example
+A.Primary key: zero or one; foreign key: zero or one
+B.Primary key: zero or one; foreign key: zero, one or more
+C.Primary key: zero, one or more; foreign key: zero, one or more
+D.Primary key: zero, one or more; foreign key: zero or one
+AnswerB
+Feedback
+A table has only one primary key, but it can have 0, 1 or many for
+eign key(s). A table can have also 0, 1 or many check constraint(s).
+
+Summary
+1.Introduction to SQL
+•A brief history of SQL
+•SQL languages
+2.Definition a relation schema
+•Creating a simple table
+•Defining constraints
+•Modifying relation schema: modifying data structure, modifying 
+constraints
+3.Data manipulation
+•Populating a table with rows
+•Removing row(s) from a table
+•Updating existing rows
+•Querying  a table
+
+Congratulation! 
+You’ve already completed the 1
+st
+lesson of Database
+reference
+Next lesson guide... 
+•Hector Garcia-Molina, Jeffrey D. Ullman, Jennifer Widom. Database Systems: The 
+Complete Book. Pearson Prentice Hall. the 2nd edition. 2008: Chapter 6
+•Nguyen Kim Anh, Nguyênlýcáchệcơsởdữliệu, NXB Giáodục. 2004: Chương3
+Structured Query Language –part 2

@@ -1,0 +1,298 @@
+Lesson 12. Transaction Management –Part 1
+Dr. Vu Tuyet Trinh
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.Transaction
+2.ACIDproperties
+3.TransactionManagementInterface
+4.Concurrencecontrol
+5.Isolationlevels
+Upon completion of this lesson, students will be able to: 
+1.Understand main concepts of transaction
+2.Be able to select a suitable transaction management strategy
+
+Keyword
+Description
+Transaction
+A sequence of read and write operations on data items that logic
+ally functions as one unit of work 
+ACID4 propertiesof a transaction
+Control 
+concurrent
+Ensures that database transactions are performed concurrently 
+without the concurrency violating the data integrity 
+Recovery
+Maintaining the consistency of DB by ROLLBACK to the last con
+sistency state
+Keywords
+
+Example
+read(A)
+If A > 500 then
+B:=B+500 
+A:=A-500
+Account AAccount B
+Crash
+What happen 
+???
+500USD
+
+1. Transaction
+•A sequence of read and write operations on data items that logically functions as 
+one unit of work 
+–Ensuring data integrity and correctness 
+read(A)
+B:=B+500 
+A:=A-500
+Account AAccount B
+500USD
+If A > 500 then
+
+2. ACID Properties
+2.1. Atomicity
+2.2. Consistency
+2.3. Isolation
+2.4. Durability
+
+•Atomicity: guarantee that either all of the tasks of a transaction are performed 
+or none of them are.
+2.1. Atomicity
+2. ACID Properties
+T:Read(A,t1);
+If t1 > 500 {
+Read(B,t2);
+t2:=t2+500;
+Write(B,t2);
+t1:=t1-500;
+Write(A,t1);
+}
+crash
+
+•Consistency: ensures that the DB remains in a consistent state before the start 
+of the transaction and after the transaction is over.
+2.2. Consistency
+2. ACID Properties
+T:Read(A,t1);
+If t1 > 500 {
+Read(B,t2);
+t2:=t2+500;
+Write(B,t2);
+t1:=t1-500;
+Write(A,t1);
+}
+A+B = C
+A+B = C
+
+•Isolation: ability of the application to make operations in a transaction appear 
+isolated from all other operations.
+2.3. Isolation
+2. ACID Properties
+A= 5000, B= 3000
+T:Read(A,t1);
+If t1 > 500 {
+Read(B,t2);
+t2:=t2+500;
+Write(B,t2);
+t1:=t1-500;
+Write(A,t1);
+}
+T’: A+B 
+(= 5000+3500)
+(A+B = 4500+3500)
+
+•Durability: guarantee that once the user has been notified of success, the trans
+action will persist, and not be undone.
+2.4. Durability
+2. ACID Properties
+T:Read(A,t1);
+If t1 > 500 {
+Read(B,t2);
+t2:=t2+500;
+Write(B,t2);
+t1:=t1-500;
+Write(A,t1);
+}
+A= 4500, B=3500
+crash
+A= 5000, B= 3000
+
+•Active
+•Failed 
+•Aborted 
+•Commited
+•Partially commited
+.Transaction States
+3. Transaction Management Interface
+
+•Active
+•Begin Trans
+•Commit ()
+•Abort()
+•SavepointSave()
+•Rollback (savepoint)  
+(savepoint= 0 ==> Abort)
+.Transaction States
+3. Transaction Management Interface
+
+4. Concurrent control
+4.1. Objective 
+4.2. Scheduling
+4.3. Lock
+
+•Ensures that database transactions are performed concurrently without the 
+concurrency violating the data integrity.
+•Guarantees that no effect of committed transactions is lost, and no effect of 
+aborted (rolled back) transactions remains in the related database. 
+•Example
+4.1. Objective
+4. Concurrent control
+T0:  read(A);         T1:   read(A);
+A := A -50;            temp:= A *0.1;
+write(A);                A := A -temp;
+read(B);                 write(A);
+B := B + 50;          read(B);
+write(B);                B := B + temp;
+write(B);
+
+4.2. Scheduling
+4. Concurrent control
+(1)
+(2)(3)
+
+4.2. Scheduling
+4. Concurrent control
+•A scheduleof a set of transactions is a linear ordering of their actions
+–e.g. for the simultaneous deposits example:
+R1(X) R2(X) W1(X) W2(X)
+•A serial schedule is one in which all the steps of each transaction occur 
+consecutively
+•A serializable schedule is one which is equivalent to some serial 
+schedule
+
+4.3. Lock
+4. Concurrent control
+•Lock: a synchronization mechanism for enforcing limits on access to 
+DB in concurrent way. 
+–one way of enforcing concurrency control policies
+•Lock types
+–Sharedlock (LS) readablebut can not write
+–Exclusive lock (LX): read and write
+–UN(D): unlock
+•Compatibility
+LSLX
+LStruefalse
+LXfalsefalse
+
+4.3. Lock
+4. Concurrent control
+•Example
+T0:  LX(A);T1:   LX(A);
+read(A);read(A);
+A := A -50;            temp:= A *0.1;
+write(A);A := A -temp;
+LX(B);write(A)
+read(B);                 LX(B);
+B := B + 50;          read(B);
+write(B); B:=B+temp;
+UN(A);write(B);                 
+UN(B);UN(A);
+UN(B);
+
+5. Isolation levels
+•Read Uncommitted (No lost update)
+–Exclusive locks for write operations are held for the duration of the 
+transactions
+–No locks for read 
+•Read Committed (No inconsistent retrieval)
+–Shared locks are released as soon as the read operation terminates. 
+•Repeatable Read (no unrepeatable reads)
+–Strict two phaselocking
+•Serializable (no phantoms)
+–Table  locking or index locking to avoid phantoms
+Set isolation level  <level>
+
+Remark
+•Transaction 
+–ACID properties
+•Transaction Management 
+–Defining a transaction 
+–Ensuring ACID properties
+•Concurrence control
+–Lock
+–Scheduling 
+•Isolation levels
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Which definition is correct
+Example
+A.Transaction is a sequence of SQL queries
+B.Transaction is  a program 
+C.Both
+AnswerC
+Feedback
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+ACID properties 
+Example
+A.Concurrence control
+B.Recovery 
+C.Both
+AnswerC
+Feedback
+
+Quiz 3.
+Quiz Number3Quiz Type
+OXExample Select 
+Question
+Which  states a transaction must  have
+Example
+A.active 
+B.committed
+C.Failed 
+D.Aborted  
+AnswerA
+Feedback
+
+Quiz 4.
+Quiz Number4Quiz Type
+OXExample Select 
+Question
+Isolation level means the ability of the application to make 
+operations in a transaction appear isolated from all other o
+perations. 
+Example
+A.True
+B.False
+AnswerB
+Feedback
+
+Summary
+1.Transaction
+•Sequence of actions
+2.ACID
+•Properties of a transaction
+3.Concurrence control
+•Mechanism allows multiple transactions accessing the same 
+resource in the same time
+4.Isolation level
+•Defining the level DBMS must ensure data integrity and correctness 
+in processing concurrent accesses 
+
+Congratulation! 
+You’ve already completed the lesson 12 of Database
+reference
+Next lesson guide... 
+•Elmasri, Ramez, and ShamkantNavathe. Fundamentals of database systems. 
+Addison-Wesley Publishing Company, 2010.
+•Garcia-Molina, Hector. Database systems: the complete book. Pearson Education 
+India, 2008.
+•Ramakrishnan, Raghu, and Johannes Gehrke. Database management systems. 
+McGraw Hill, 2000.
+Recovery

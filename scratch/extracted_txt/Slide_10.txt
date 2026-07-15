@@ -1,0 +1,262 @@
+Lesson 10. Storage -Indexing
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.Overviewofdatabasestoragestructures
+2.Physicaldatabasefiles
+3.Databaseindex
+Upon completion of this lesson, students will be able to: 
+1.Understand the physical database files
+2.Understand the role of database indexes 
+
+Keyword
+Description
+Heap fileFiles of Unordered Records
+Ordered file
+Physically order the records of a file on disk based 
+on the values of one of their fields (key field)
+Index
+A data structure that improves the speed of data 
+retrieval operations
+B-tree
+A self-balancing tree data structure that keeps data 
+sorted
+Keywords
+
+Keywords
+Heap file
+Files of Unordered Records
+Ordered file
+Physically order the records of a file on disk based on the values of 
+one of their fields (key field)
+Index
+A data structure that improves the speed of data retrieval 
+operations
+B-tree
+A self-balancing tree data structure that keeps data sorted
+
+1. Overview of database storage structures 
+⚫3-tier Schema Model (ANSI-SPARC Architecture)
+CONCEPTUAL SCHEMA
+CONCEPTUAL LEVEL
+INTERNAL SCHEMA
+INTERNAL LEVEL
+EXTERNAL
+VIEW
+1
+EXTERNAL
+VIEW
+n
+EXTERNAL LEVEL
+.....
+END USERS
+STORED DATABASE
+Conceptual Internal Mapping
+External/Conceptual Mapping
+.....
+
+1. Overview of database storage structures 
+⚫How does Mariadb store data
+the.frmtable file stores the table's format
+the.ibdfile stores the table's data
+
+1. Overview of database storage structures 
+⚫How does Mariadb store data
+•the.frmfile stores the table's format
+
+1. Overview of database storage structures 
+⚫How does Mariadb store data
+•the.ibdfile stores the table's data
+
+2. Physical database files
+2.1. Motivation
+2.2. Magnetic disks as data storage 
+2.3. Primary file organizations
+
+•Databases typically store large amounts of data persistentlyon disks:
+–Databases are too large to fit entirely in main memory. 
+–Disk -nonvolatile storage vs. Main memory -volatile storage 
+–The cost of storage per unit is much cheaper
+2. Physical database files
+2.1. Motivation
+
+•A disk is a random accessaddressable device. 
+•Transfer of data between main memory and disk takes place in units of disk 
+blocks.
+•Typical disk block sizes: 4KB –8KB.
+•Disk I/O (read/write from disk to main memory) overhead is the key factor 
+of database performance optimization.
+2. Physical database files
+2.2. Magnetic disks as data storage 
+
+•The process of physical database design involves choosing the particular data
+organization techniques that best suit the given application requirements (on 
+SELECT, INSERT, UPDATE, DELETE).
+•The data stored on disk is organized as filesof records:
+–Primary file organizations: determine how the file records are physically 
+placed on the disk, and hence how the records can be accessed.
+–Secondary organization or auxiliary access structure allows efficient 
+access to file records based on alternate fields.
+2. Physical database files
+2.2.1. Physical database design
+
+2. Physical database files
+2.2.2. Placing File Records on Disk 
+© Elmasri, Ramez.Fundamentals of database systems. Pearson Education India, 2008
+
+•Files of Unordered Records (Heap Files) 
+•Files of Ordered Records (Sorted Files) 
+•Hashing Techniques 
+2. Physical database files
+2.3. Primary file organizations 
+
+•Records are placed in the file in the order in which they are inserted 
+•INSERT: Inserting a new record is very efficient 
+–New records are inserted at the end of the file
+•UPDATE/SELECT: Searching for a record on any search condition is not efficient 
+–linear search 
+•DELETE: leaves unused space in the disk block 
+–require periodic reorganization 
+2. Physical database files
+2.3. Primary file organizations 
+⚫Files of Unordered Records (Heap Files) 
+
+•Physically order the records of a file on disk based on the values of one of their 
+fields (key field)
+•SELECT: binary search (very fast)
+•INSERT/DELETE/UPDATE: more expensive 
+2. Physical database files
+2.3. Primary file organizations 
+⚫Files of Ordered Records (Sorted Files) 
+
+•The address of the disk block in which the record is stored is the result of apply
+ing a hash function to the value of a particular field(hash field) of the record.
+•Very fast access to records for search on equality condition on the hash field. 
+2. Physical database files
+2.3. Primary file organizations 
+⚫Hash files
+
+3. Database indexes
+3.1. What is database index?
+3.2. Index data structures
+3.3. B+tree
+3.4. Spare vs. Dense index
+3.5. Clustered vs. Non-clustered index
+3.6. Index creation in SQL 
+
+3. Database indexes
+3.1. What is database index?
+•Auxiliary access structure (commonly index) allows efficient access to file 
+records based on alternate fields
+
+3. Database indexes
+3.2. Index data structures
+•Indexes can be implemented with different data structures.
+–B+-tree index
+–hash index
+–bitmap index (briefly)
+–dynamic hash indexes: number of buckets modified dynamically
+–R-tree: index for special data (points, lines, shapes)
+–quadtree: recursively partition a 2D plane into four quadrants
+–octree: quadtree version for three dimensionaldata
+–main memory indexes: T-tree, binary search tree
+
+3. Database indexes
+3.3. B+Tree
+•Balanced tree of key-pointer pairs
+•Keys are sorted by value
+•Nodes are at least half full
+•Access records for key: traverse tree from root to leaf
+
+3. Database indexes
+3.3.1. Example: B+ tree
+© Gulutzan, Peter, and Trudy Pelzer.SQL Performance Tuning. Addison-Wesley Professional, 2003.
+
+3. Database indexes
+3.4. Spare vs. Dense index
+•Sparse index
+–pointers to disk pages at most one pointer per disk page
+usually much less pointers than records
+•Dense index 
+–pointers to individual records one key per record
+usually more keys than sparse index optimization: store repeating keys only 
+once, followed by pointers
+
+3. Database indexes
+3.5. Clustered vs. Non-Clustered
+•Clustered index on attribute X 
+–This index controls the placement of records on disk 
+–only one clustering index per table
+–dense or sparse
+•Non-clustered index on attribute X
+–no constraint on table organization
+–Can have more than one index per table
+–always dense 
+
+3. Database indexes
+3.5.1. Example: Non-clustered index 
+© Gulutzan, Peter, and Trudy Pelzer.SQL Performance Tuning. Addison-Wesley Professional, 2003.
+
+3. Database indexes
+3.6. CREATING INDEX 
+•CREATE [UNIQUE|FULLTEXT|SPATIAL] INDEX index_name[index_type] ON 
+tbl_name(index_col_name,...) [index_option] [algorithm_option| lock_option]
+...
+•index_type: USING {BTREE | HASH}
+
+Remark
+•Databases typically store data persistently on disks
+–Files of unordered records (Heap files)
+–Files of ordered records (Sorted files)
+–Hash files
+•Index allows efficient access to file records based on “indexed” fields
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Does heap files support INSERT query efficiently?
+Example
+A.Yes
+B.No
+AnswerA
+FeedbackNew records are appended to the end of the head file
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+Are ordered files better for heavy Insert operation?
+Example
+A.Yes
+B.No
+AnswerB
+Feedback
+Insertion to ordered files requires reorganizing w.r.t. 
+new records 
+
+Summary
+1.Overview of database storage structures 
+•3-tier Schema Model (ANSI-SPARC Architecture)
+•How Mariadb stores data
+2.Physical database file structures
+•Motivation
+•Magnetic disks as data storage 
+•Primary file organizations
+3.Database index
+•What is database indexes?
+•Index data structures
+•B+tree
+•Spare vs. Dense index
+•Clustered vs. Non-clustered index
+•Index creation in SQL 
+
+Congratulation! 
+You’ve already completed the 1
+st
+lesson of Database
+reference
+Next lesson guide... 
+•Elmasri, Ramez, and ShamkantNavathe. Fundamentals of database 
+systems. Addison-Wesley Publishing Company, 2010.
+Query processing

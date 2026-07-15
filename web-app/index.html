@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ứng dụng ôn thi Cơ sở dữ liệu - Luyện thi trắc nghiệm, tự luận và lý thuyết Database toàn diện">
+    <title>Luyện thi Database | Ôn tập Cơ sở dữ liệu Toàn diện</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader-content">
+            <div class="loader-icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="url(#grad1)" stroke-width="1.5">
+                    <defs><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#06b6d4"/><stop offset="100%" style="stop-color:#8b5cf6"/></linearGradient></defs>
+                    <path d="M4 7V4a2 2 0 0 1 2-2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <path d="M2 15h10"/><path d="m9 12 3 3-3 3"/>
+                </svg>
+            </div>
+            <h2 class="loader-title">Luyện thi Database</h2>
+            <p class="loader-subtitle">Đang tải dữ liệu ôn tập...</p>
+            <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app" class="app hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                            <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/>
+                            <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>DB Study</h1>
+                        <span>Ôn tập Database</span>
+                    </div>
+                </div>
+                <button id="sidebar-close" class="sidebar-close" aria-label="Đóng menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="sidebar-stats">
+                <div class="stat-card">
+                    <span class="stat-value" id="total-progress">0%</span>
+                    <span class="stat-label">Tiến độ</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="total-questions">0</span>
+                    <span class="stat-label">Câu hỏi</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Chương trình học</div>
+                <ul id="slide-list" class="slide-list"></ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="btn-reset" class="btn-reset" title="Đặt lại tiến độ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Đặt lại tiến độ
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Overlay -->
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <button id="menu-toggle" class="menu-toggle" aria-label="Mở menu">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="topbar-info">
+                    <h2 id="current-slide-title" class="topbar-title">Chọn một chương để bắt đầu</h2>
+                    <span id="current-slide-badge" class="topbar-badge"></span>
+                </div>
+                <div class="topbar-actions">
+                    <button id="btn-dark-mode" class="icon-btn" title="Đổi giao diện">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Welcome Screen -->
+            <section id="welcome-screen" class="welcome-screen">
+                <div class="welcome-content">
+                    <div class="welcome-icon">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="url(#wgrad)" stroke-width="1.2">
+                            <defs><linearGradient id="wgrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#06b6d4"/><stop offset="100%" style="stop-color:#8b5cf6"/></linearGradient></defs>
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                    </div>
+                    <h2>Chào mừng bạn đến với <span class="gradient-text">Luyện thi Database</span></h2>
+                    <p>Hệ thống ôn tập toàn diện với <strong>13 chương</strong>, hơn <strong>2600 câu hỏi trắc nghiệm</strong> và <strong>65 bài tự luận</strong> chuyên sâu.</p>
+                    <div class="welcome-features">
+                        <div class="feature-card">
+                            <div class="feature-icon theory-icon">📖</div>
+                            <h3>Lý Thuyết</h3>
+                            <p>Tóm tắt kiến thức cốt lõi & sơ đồ tư duy</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon quiz-icon">🧠</div>
+                            <h3>Trắc Nghiệm</h3>
+                            <p>200 câu/chương với 4 mức độ nhận thức</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon essay-icon">✍️</div>
+                            <h3>Tự Luận</h3>
+                            <p>Bài tập có lời giải chi tiết & biểu điểm</p>
+                        </div>
+                    </div>
+                    <p class="welcome-cta">👈 Chọn một chương từ thanh bên trái để bắt đầu ôn tập</p>
+                </div>
+            </section>
+
+            <!-- Content Area -->
+            <section id="content-area" class="content-area hidden">
+                <!-- Tab Navigation -->
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="theory">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        <span>Lý Thuyết</span>
+                    </button>
+                    <button class="tab-btn" data-tab="quiz">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Trắc Nghiệm</span>
+                        <span class="tab-count" id="quiz-count">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="essay">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        <span>Tự Luận</span>
+                    </button>
+                </div>
+
+                <!-- Theory Tab -->
+                <div id="tab-theory" class="tab-content active">
+                    <div id="theory-content" class="markdown-body"></div>
+                </div>
+
+                <!-- Quiz Tab -->
+                <div id="tab-quiz" class="tab-content">
+                    <!-- Quiz Controls -->
+                    <div class="quiz-controls">
+                        <div class="quiz-mode-selector">
+                            <button class="mode-btn active" data-mode="practice" id="mode-practice">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                Ôn tập
+                            </button>
+                            <button class="mode-btn" data-mode="exam" id="mode-exam">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                Thi thử
+                            </button>
+                        </div>
+                        <div class="quiz-filter">
+                            <label>Mức độ:</label>
+                            <select id="quiz-level">
+                                <option value="all">Tất cả</option>
+                                <option value="bookmarked">⭐ Câu đã đánh dấu</option>
+                                <option value="1">Đợt 1 - Nhận biết (1-50)</option>
+                                <option value="2">Đợt 2 - Thông hiểu (51-100)</option>
+                                <option value="3">Đợt 3 - Vận dụng (101-150)</option>
+                                <option value="4">Đợt 4 - Vận dụng cao (151-200)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Practice Mode -->
+                    <div id="quiz-practice" class="quiz-practice">
+                        <div class="quiz-progress-bar">
+                            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+                        </div>
+                        <div class="quiz-header">
+                            <span id="quiz-counter" class="quiz-counter">Câu 1/200</span>
+                            <span id="quiz-score" class="quiz-score">✅ 0 | ❌ 0</span>
+                        </div>
+                        <div id="quiz-question-area" class="quiz-question-area"></div>
+                        <div class="quiz-navigation">
+                            <button id="btn-prev" class="btn btn-secondary" disabled>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                                Trước
+                            </button>
+                            <button id="btn-next" class="btn btn-primary">
+                                Tiếp
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Exam Mode -->
+                    <div id="quiz-exam" class="quiz-exam hidden">
+                        <div class="exam-header">
+                            <h3>🎯 Chế độ Thi thử</h3>
+                            <div class="exam-timer" id="exam-timer">⏱️ 00:00</div>
+                        </div>
+                        <div id="exam-questions" class="exam-questions"></div>
+                        <div class="exam-footer">
+                            <button id="btn-submit-exam" class="btn btn-primary btn-large">
+                                📝 Nộp bài thi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Results -->
+                    <div id="quiz-results" class="quiz-results hidden">
+                        <div class="results-card">
+                            <div class="results-circle">
+                                <svg viewBox="0 0 120 120">
+                                    <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+                                    <circle id="results-circle-fill" cx="60" cy="60" r="54" fill="none" stroke="url(#rgrad)" stroke-width="8" stroke-dasharray="339.29" stroke-dashoffset="339.29" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                                    <defs><linearGradient id="rgrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#06b6d4"/><stop offset="100%" style="stop-color:#8b5cf6"/></linearGradient></defs>
+                                </svg>
+                                <span id="results-percent" class="results-percent">0%</span>
+                            </div>
+                            <h3 id="results-message">Kết quả</h3>
+                            <div class="results-stats">
+                                <div class="result-stat correct"><span id="results-correct">0</span> Đúng</div>
+                                <div class="result-stat wrong"><span id="results-wrong">0</span> Sai</div>
+                                <div class="result-stat skipped"><span id="results-skipped">0</span> Bỏ qua</div>
+                            </div>
+                            <div class="results-actions">
+                                <button id="btn-review" class="btn btn-secondary">📋 Xem lại đáp án</button>
+                                <button id="btn-retry" class="btn btn-primary">🔄 Làm lại</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Essay Tab -->
+                <div id="tab-essay" class="tab-content">
+                    <div id="essay-content" class="markdown-body"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

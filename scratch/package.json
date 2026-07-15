@@ -1,0 +1,9 @@
+{
+  "name": "pdf-extractor",
+  "version": "1.0.0",
+  "description": "Extract text from PDF slides",
+  "main": "extract.js",
+  "dependencies": {
+    "pdf-parse": "^1.1.1"
+  }
+}

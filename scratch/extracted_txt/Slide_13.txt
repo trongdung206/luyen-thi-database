@@ -1,0 +1,717 @@
+Lesson 13. Transaction Management –Part 2
+Dr. Vu Tuyet Trinh
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.TransactionandRecovery
+2.Failure
+3.TransactionLog
+4.Checkpoint
+Upon completion of this lesson, students will be able to: 
+1.Understand recovery process 
+2.Be able to select a suitable recovery strategy
+
+Keyword
+Description
+Transaction
+A sequence of read and write operations on data items that logic
+ally functions as one unit of work 
+ACID4 propities of a transaction
+Control 
+concurrent
+Ensures that database transactions are performed concurrently 
+without the concurrency violating the data integrity 
+Recovery
+Maintaining the consistency of DB by ROLLBACK to the last con
+sistency state
+Keywords
+
+Example
+read(A)
+If A > 500 then
+B:=B+500 
+A:=A-500
+Account AAccount B
+Crash
+What happen 
+???
+500USD
+
+1. Transaction & Recovery
+1.1. Objective 
+1.2. Problems
+
+1. Transaction & Recovery
+•Collection of action that preserve consistency
+Consistent DB
+Consistent DB’
+T
+with assumption
+IFT starts with consistent state +
+T executes in isolation
+THENT leaves consistent state
+1.1. Objective
+
+1. Transaction & Recovery
+•Constraint violation?
+–Transaction bug
+–DBMS bug
+–Hardware failure
+•e.g., disk crash
+–Data sharing
+•e.g., T1 and T2 in parallel
+1.2. Problems
+
+2. Failures
+2.1. Classification 
+2.2. How to do
+
+2. Failures
+EventsDesired
+UndesiredExpected
+Unexpected
+CPU
+M
+D
+processor
+memory    disk
+2.1. Classification
+
+2. Failures
+Failure ➔recovery 
+•Maintaining the consistency of DB by ROLLBACK to the last 
+consistency state. 
+•Ensuring 2 properties
+–Atomic
+–Durability 
+-> Using LOG 
+2.2. How to do
+
+3. Transaction Log
+3.1. Log record  
+3.2. Undo logging
+3.3. Redo logging
+3.4. Discussion 
+
+3. Transaction Log
+•A sequence of log record keeping trace of  actions executed by DBMS
+<start T>
+Log the beginning of the transaction execution
+<commit T>
+transaction is already finished 
+<abort T>
+Transaction is canceled
+<T, X, v, w>
+Transaction makes an update action, before update X=v, after update x = w
+3.1. Log record
+
+3. Transaction Log
+•Handled in main memory and put to external memory (disk) when possible
+Actions
+Log
+Data
+Memory
+A = 816
+B = 8  16
+Log
+Disk
+3.1. Log record
+
+3. Transaction Log
+Action
+Read(A,t)
+t:=t*2
+Write(A,t)
+Read(B,t)
+t:=t*2
+Write(B,t)
+Output(A)
+Output(B)
+t
+8
+16
+16
+8
+16
+16
+16
+16
+Mem AMem BDisk BDisk A
+8
+8
+16
+16
+16
+16
+16
+16
+8
+8
+16
+16
+16
+8
+8
+8
+8
+8
+8
+16
+16
+8
+8
+8
+8
+8
+8
+8
+16
+Step
+1
+2
+3
+4
+5
+Mem Log
+<start T>
+6
+7
+8
+9
+10
+11
+12
+Flush log
+<T, A, 8>
+<T, B, 8>
+<commit T>
+Flush log
+3.2. Undo logging
+
+3. Transaction Log
+Undo-Logging Rules
+1)For every action generate undo log record (containing old value)
+2)Before X is modified on disk, log records pertaining to X must be on 
+disk (write ahead logging: WAL)
+3)Before commit is flushed to log, all writes of transaction must be 
+reflected on disk
+3.2. Undo logging
+
+3. Transaction Log
+Example
+•Read(A)
+•If A > 50 then display(“so du hop le”)
+•Else { 
+A:=A+50
+==========➔CRASH
+display (“ghino tai khoanA”)
+}
+3.2. Undo logging
+
+3. Transaction Log
+Undo Logging Recovery Rules
+•Let S is set of unfinished transactions
+•<start T
+i
+> in log  
+•<commit T
+i
+> or <abort T
+i
+> is not in log
+•For each <T
+i
+, X, v> in log 
+–If    T
+i
+Sthen -Write(X, v) 
+-Output(X)
+•For each T
+i
+S
+–Write <abort T
+i
+> to log
+3.2. Undo logging
+
+Action
+Read(A,t)
+t:=t*2
+Write(A,t)
+Read(B,t)
+t:=t*2
+Write(B,t)
+Output(A)
+Output(B)
+t
+8
+16
+16
+8
+16
+16
+16
+16
+Mem A
+Mem B
+Disk B
+Disk A
+8
+8
+16
+16
+16
+16
+16
+16
+8
+8
+16
+16
+16
+8
+8
+8
+8
+8
+8
+16
+16
+8
+8
+8
+8
+8
+8
+8
+16
+Step
+1
+2
+3
+4
+5
+Mem Log
+<start T>
+6
+7
+8
+9
+10
+11
+Flush log
+<T, A, 16>
+<T, B, 16>
+<commit T>
+<T, end>
+3. Transaction Log
+3.3. Redo logging
+
+3. Transaction Log
+Redo-logging Rules
+1)For every action, generate redo log record (containing new value)
+2)Before X is modified on disk (DB),all log records for transaction that 
+modified X (including commit) must be on disk
+3)Flush log at commit
+4)Write END record after DB updates flushed to disk
+3.3. Redo logging
+
+3. Transaction Log
+Redo-logging Recovery Rules
+•Let S = set of transactions with
+–<Ti, commit> in log
+–no <Ti, end> in log
+•For each <Ti, X, v> in log, in forward order (earliest →latest)
+–If TiS then   write(X, v)
+output(X)
+•For each TiS
+–write <Ti, end> 
+3.3. Redo logging
+
+•Undo Logging 
+–need to write to disk as soon transaction finishes
+-> Access disk
+•Redo Logging
+–need to keep all modified blocks in memory until commit
+-> Use memory 
+3. Transaction Log
+3.4. Discussion
+
+3. Transaction Log
+Undo/
+Redo
+logging
+Action
+Read(A,t)
+t:=t*2
+Write(A,t)
+Read(B,t)
+t:=t*2
+Write(B,t)
+Output(A)
+Output(B)
+t
+8
+16
+16
+8
+16
+16
+16
+16
+Mem AMem BDisk BDisk A
+8
+8
+16
+16
+16
+16
+16
+16
+8
+8
+16
+16
+16
+8
+8
+8
+8
+8
+8
+16
+16
+8
+8
+8
+8
+8
+8
+8
+16
+Step
+1
+2
+3
+4
+5
+Mem Log
+<start T>
+6
+7
+8
+9
+10
+11
+Flush log
+<T, A, 8, 16>
+<T, B, 8, 16>
+<commit T>
+
+4. Checkpoint
+4.1. Purpose  
+4.2. Checkpoint for Undo logging
+4.3. Checkpoint for Redo logging
+4.4  Checkpoint for Undo/Redo logging 
+
+•Decreases the amount of time required for data store recovery
+•Makes a portion of the transaction log unneeded   for any future data 
+store recovery operation
+4. Checkpoint
+4.1. Purpose
+
+4. Checkpoint
+<start T
+1
+> 
+<T
+1
+, A, 5> 
+<start T
+2
+> 
+<T
+2
+, B, 10> 
+<T
+2
+, C, 15> 
+<T
+2
+, D, 20> 
+<commit T
+1
+> 
+<commit T
+2
+> 
+<checkpoint>
+<start T
+3
+> 
+<T
+3
+, E, 25> 
+<T
+3
+, F, 30>
+scan
+<start T
+1
+>       
+<T
+1
+, A, 5>     
+<start T
+2
+>       
+<T
+2
+, B, 10>      
+<start ckpt(T
+1
+,T
+2
+)>
+<T
+2
+, C, 15>    
+<start T
+3
+>       
+<T
+1
+, D, 20>   
+<commit T
+1
+>      
+<T
+3
+, E, 25>   
+<commit T
+2
+>      
+<end ckpt>
+<T
+3
+, F, 30>
+scan
+4.2. Checkpoint for Undo Logging 
+
+4. Checkpoint
+<start T
+1
+>    
+<T
+1
+, A, 5>  
+<start T
+2
+> 
+<commit T
+1
+>   
+<T
+2
+, B, 10> 
+<start ckpt(T
+2
+)>
+<T
+2
+, C, 15> 
+<start T
+3
+>    
+<T
+3
+, D, 20>   
+<end ckpt>
+<commit T
+2
+> 
+<commit T
+3
+>
+scan
+<start T
+1
+>    
+<T
+1
+, A, 5>  
+<start T
+2
+> 
+<commit T
+1
+>   
+<T
+2
+, B, 10>
+<T2,C, 10>
+<start ckpt(T
+2
+)>
+<T
+2
+, C, 15> 
+<start T
+3
+>    
+<T
+3
+, D, 20>
+scan
+4.3. Checkpoint for Redo Logging 
+
+4. Checkpoint
+<start T
+1
+>       
+<T
+1
+, A, 4, 5>  
+<start T
+2
+>    
+<commit T
+1
+>    
+<start T
+3
+>       
+<T
+2
+, B, 9, 10>   
+<T
+3
+, E, 6, 7>         
+<start ckpt(T
+2, 
+T
+3
+)>
+<T
+2
+, C, 14, 15>  
+<T
+3
+, D, 19, 20>   
+<end ckpt>
+<commit T
+2
+>
+<start T
+1
+>    
+<T
+1
+, A, 4, 5>  
+<start T
+2
+> 
+<commit T
+1
+>   
+<T
+2
+, B, 9, 10> 
+<start ckpt(T
+2
+)>
+<T
+2
+, C, 14, 15> 
+<start T
+3
+>    
+<T
+3
+, D, 19, 20>   
+<end ckpt>
+<commit T
+2
+>
+scan
+scan
+4.4. Checkpoint for Undo/Redo Logging 
+
+Remark
+•Transaction Management 
+–Defining a transaction 
+–Ensuring ACID properties
+•Recovery
+–Log: undo/redo logging
+–Checkpoint  
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Which definition is correct
+Example
+A.Transaction is a sequence of SQL queries
+B.Transaction is  a program 
+C.Both
+AnswerC
+Feedback
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+Log is used to ensure 
+Example
+A.Concurrence control
+B.Recovery 
+C.Both
+AnswerB
+Feedback
+
+Quiz 3.
+Quiz Number3Quiz Type
+OXExample Select 
+Question
+Undo log is better than redo log
+Example
+A.Yes 
+B.No
+C.Not enough information to conclude 
+AnswerC
+Feedback
+
+Quiz 4.
+Quiz Number4Quiz Type
+OXExample Select 
+Question
+Checkpoint is used for 
+Example
+A.Reduce time to recover
+B.allowing one or more transaction log files to be deleted
+C.Both
+AnswerC
+Feedback
+
+Summary
+1.Transaction
+•Sequence of actions
+2.Recovery 
+•Maintaining the consistency of DB by ROLLBACK to the last 
+consistency state.
+3.Logging
+•Sequence of record keeping trace of  actions  executed by DBMS
+4.Checkpoint
+•Provides a more up-to-date data store image on which recovery 
+can begin
+
+Congratulation! 
+You’ve already completed the lesson 13 of Database
+reference
+•Elmasri, Ramez, and ShamkantNavathe. Fundamentals of database systems. 
+Addison-Wesley Publishing Company, 2010.
+•Garcia-Molina, Hector. Database systems: the complete book. Pearson Education 
+India, 2008.
+•Ramakrishnan, Raghu, and Johannes Gehrke. Database management systems. 
+McGraw Hill, 2000.
+Database course

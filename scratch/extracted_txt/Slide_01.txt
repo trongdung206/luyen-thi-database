@@ -1,0 +1,358 @@
+Lesson 1. Introduction to databases
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.Courseoverview
+2.Basicconceptsondatabase
+3.Datamanagement
+Upon completion of this lesson, students will be able to: 
+1.Recall the concepts of database, DBMS, data model, file system.
+2.Identify the characteristics of database and file system approach 
+in data management 
+
+Keyword
+Description
+Database
+A shared collection of related data designed to meet the information 
+needs of an organization
+DBMSA software to facilitate the creation and maintenance of a database
+Data model 
+A set of concepts used to describe the structure of a database: data 
+types, relationships, constraints, semantics, ...
+Schema
+A data structure fulfilled all features of the parts of the real world 
+which is of interest to the users
+InstanceThe data itself (in the context of data model and database schema)
+
+1. Introduction
+•Major research field with long history (since the begining of computer)
+•90% applications use databases
+•Hot jobs in startups, big coorporates
+•Massive Industry: Oracle, IBM, Microsoft, Google, AWS 
+
+1. Introduction
+➢How big is our digital universe?
+Source: http://hadoopsie.com/is-hadoop-better-than-sql-server/
+
+1. Introduction
+➢Data is the new oil of the 21st century 
+Source:https://www.economist.com
+
+Source: https://data-science-blog.com
+1. Introduction
+➢Data science knowledge stack
+
+2. Basic concepts
+2.1. Data
+2.2. Database
+2.3. Data model vs. schema vs. instance
+2.4. Database management system (DBMS)
+2.5. Database environment
+2.6. Database users
+
+2. Basic concepts
+❖2.1. Data
+Aspecific student data: ID,Name, Age, Gender, Address
+➢E.g. 
+➢Definitions
+Wikipedia
+Data is any sequence of one or more symbols given meaning 
+by specific act(s) of interpretation.
+Businessdictionary.com
+Information in raw or unorganized form (e.g. alphabets, 
+numbers, or symbols) that refer to, or represent, conditions, 
+ideas, or objects. Data is limitless and present everywhere 
+in the universe
+
+2. Basic concepts
+❖2.2. Database
+➢Definitions
+Wikipedia
+Database is a shared collection of related data designed 
+to meet the information needs of an organization
+Intro to CS
+A database is a collection of information that is organized so 
+that it can be easily accessed, managed and updated
+
+•Logically coherent
+•Internally consistent 
+•Specific purpose
+•Representation of the real world
+–Entities (e.g., Students, Courses)
+–Relationships (e.g., Tam is enrolled in C++)
+2. Basic concepts
+❖2.2. Database
+
+2. Basic concepts
+❖2.2. Database
+[Example] A course management system 
+•Students
+•Courses
+•Teachers 
+•Students take in some 
+courses 
+•Course are given by some 
+teachers
+EntitiesRelationships
+
+2. Basic concepts
+❖2.3. Model vs. Schema vs. Instance
+Data Model
+•Set of concepts used to describe the structure of a 
+database: data types, relationships, constraints, semantics,
+•Tool for data abstraction
+Schema
+•Data structure fulfilled all features of the parts of the real 
+world which is of interest to the users
+Instance
+•Data itself 
+
+2. Basic concepts
+❖2.3. Model vs. Schema vs. Instance
+Data Model
+Schema
+Instance
+( «Stud001», «Nguyen», 1/4/1983, «1 Dai Co Viet», «1F 
+VN K50»)
+type<type_name> = record
+<field_name> : <data_type>;
+<field_name> : <data_type>;
+...
+end;
+typestudent = record
+ID : string;
+fullName: string;
+Birthday: date;
+Address: string ;
+Class: string;
+end;
+
+2. Basic concepts
+❖2.4. Database Management System (DBMS)
+➢Definitions
+Wikipedia
+A software to facilitate the creation and 
+maintenance of a database
+Techtarget
+The DBMS provides users and programmers with a 
+systematic way to create, retrieve, update and manage data
+
+2. Basic concepts
+❖2.4. Database Management System (DBMS)
+‘‘Morethan 80 % of real world computer applications 
+are associated with databases’’ 
+* 
+Korth & Silberschatz. DatabaseSystem Concepts. 
+
+2. Basic concepts
+•Defining ~ specifying types of data
+•Constructing ~ storing & populating
+•Manipulating ~ querying, updating, reporting
+❖2.4. Database Management System (DBMS)
+
+DB
+DBMS
+DB
+Application
+use and 
+control the 
+content 
+enable the database 
+to be developed 
+and the DBMS 
+software 
+to be designed and 
+implemented
+2. Basic concepts
+❖2.5. Database Environment
+➢A database environment is a collective 
+system of components that regulates   
+the management, the use of data, and  
+the data itself
+•Hardware
+•Software
+•Data
+•Users
+•Procedures/Manuals
+
+2. Basic concepts
+➢Database administrators
+•authorize access to the database
+•co-ordinate and monitoring its use
+•acquire software, and hardware resources, controlling its use and monitoring 
+efficiency of operations.
+❖2.6. Database Users
+
+2. Basic concepts
+➢Database Designers
+•define the content, the structure, the constraints, and functions or transactions 
+against the database. 
+•communicate with the end-users and understand their needs.
+➢End-users
+•use the data for queries, reports and some of them actually update the database 
+content.
+•Casual end users
+•Naive users
+•Sophisticated end users
+❖2.6. Database Users
+
+3. Data management
+3.1. File management system approach
+3.2. Database management system approach
+
+Student
+ClassNote
+Course
+Lecturer
+Student
+Enrollement
+Lecturer
+3. Data management
+❖3.1. File management system approach
+
+•Uncontrolled redundancy
+•Inconsistent data
+•Inflexibility
+•Limited data sharing
+•Poor enforcement of standards
+•Low programmer productivity
+•Excessive program maintenance
+•Excessive data maintenance
+3. Data management
+❖3.1. File management system approach
+➢Limitations
+
+Lecturer
+Enrollement
+Student
+3. Data management
+DBMS
+Metadata
+(Catalog)
+Database
+Lecturer
+Student
+Class
+Course
+Note
+❖3.2. Database approach
+
+3. Data management
+•Controlled redundancy: consistency of data & integrity constraints
+•Integration of data: self-contained & represents semantics of application
+•Data and operation sharing: multiple interfaces
+•Flexibility: data independence, data accessibility, reduced program maintenance
+•Services & Controls
+•security & privacy controls 
+•backup & recovery
+•enforcement of standards
+•Ease of application development
+❖3.2. Database approach
+➢Advantages
+
+•Self-describing
+•Catalog(or meta-data) stores the descriptionof the database
+•Allow the DBMS software to work with different DBs
+•Data Abstraction: 
+•Data modelused to hide storage details 
+•Present the users with a conceptual view  of the DB
+•Sharing of data 
+•Support multiple view of a DB
+•Allow concurrent access on a DB
+➢Characteristics of Database Approach
+3. Data management
+❖3.2. Database approach
+
+3. Data management
+•Persistence
+-store data on secondary storage
+•Retrieval
+-a declarative query language
+-a procedural database programming language
+•Performance
+-retrieve and store data quickly
+-deal with large volume of data
+➢Characteristics of Database Approach
+❖3.2. Database approach
+
+3. Data management
+CONCEPTUAL SCHEMA
+CONCEPTUAL LEVEL
+INTERNAL SCHEMA
+INTERNAL LEVEL
+EXTERNAL
+VIEW
+1
+EXTERNAL
+VIEW
+n
+EXTERNAL LEVEL
+.....
+END USERS
+STORED DATABASE
+Conceptual Internal Mapping
+External/Conceptual Mapping
+.....
+➢3-tier Schema Model (ANSI-SPARC Architecture)
+❖3.2. Database approach
+
+Remark
+•DBMS is 
+–more expensive
+–more complex
+–general
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Whatisasharedcollectionof relateddatadesignedto
+meettheinformationneedsof anorganization?
+Example
+A.Data
+B.Database
+C.DatabaseManagement System
+D.Datamodel
+AnswerB
+Feedback
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+QuestionWhicharerolesof theDatabaseManagement System?
+Example
+A.Defining~ specifyingtypesof data
+B.Constructing~ storing& populating
+C.Manipulating~ querying, updating, reporting
+D.Generating~ issuingdataautomatically
+AnswerA, Band C
+Feedback
+
+Summary
+1.Overview
+•Course overview
+•Course objective
+•Motivation for studying databases
+2.Basicconcepts
+•Data
+•Database
+•Data model vs. schema vs. Instance
+•Database management system (DBMS)
+•Database environment
+•Database users
+3.Data management
+•File management system approach
+•Database management system approach
+
+Congratulation! 
+You’ve already completed the 1
+st
+lesson of Database
+reference
+Next lesson guide... 
+•Weiss, Mark A. Data Structures and Algorithm Analysis in C++. 4th Edition. 
+Pearson 2014. 
+•Goodrich and Tamassia. Data Structures and Algorithms in Java, 4th ed. 
+2006.
+•C.H. Papadimitriou. and U.V. Vazirani, Algorithms, McGraw-Hill.
+RelationalDatabases

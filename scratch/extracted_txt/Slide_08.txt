@@ -1,0 +1,565 @@
+Lesson 8. Functional Dependency
+MSc. Nguyen Hong Phuong
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.FunctionalDependency
+2.Armstrong'sAxiomsandsecondaryrules
+3.ClosureofaFDset,closureofasetofattributes
+4.Aminimalkey
+5.EquivalenceofsetsofFDs
+6.MinimalSetsofFDs
+Upon completion of this lesson, students will be able to: 
+1.Recall the concept of functional dependency, Armstrong's axioms and secondary 
+rules
+2.Identify closure of  a FD set, closure of a set of attributes
+3.Find a minimal key of a relation under a set of FDs
+4.Identify the equivalence of sets of FDs and find the minimal cover of a set of FDs
+
+Keywords
+KeywordDescription
+Functional 
+dependency
+the values of the X component of a tuple uniquely (or functionally) 
+determine the values of the Y component
+Armstrong's 
+axioms
+Axioms about FDs
+Closure of a FD set
+the set of all dependencies that include F as well as all dependencies that 
+can be inferred from F
+Closure of a set of 
+attributes
+All attributes that are functionally determined by them
+A minimal keyA minimal set of attributes that determines R
+Equivalence of Set
+s of FDs
+Two sets of FDs, in which, this set covers the other
+Aminimal cover of 
+a set of FDs
+A set of dependencies in a standard or canonical form and with no 
+redundancies
+
+1. Functional Dependency
+1.1. Introduction
+1.2. Definition
+
+•We have to deal with the problem of database design: anomalies, redundancies
+•The single most important concept in relational schema design theory
+1.1. Introduction
+1. Functional Dependency
+
+1.2. Definition
+1. Functional Dependency
+•Suppose that R = {A
+1
+, A
+2
+, ... , A
+n
+} , X and Y are non-empty subsets of R. 
+•A functional dependency (FD), denoted by X →Y, specifies a constraint on the 
+possible tuples that can form a relation state r of R. The constraint is that, for 
+any two tuples t
+1
+and t
+2
+in r that have t
+1
+[X] = t
+2
+[X], they must also have t
+1
+[Y] 
+= t
+2
+[Y].
+–X: the left-hand side of the FD 
+–Y: the right-hand side of the FD
+
+1.2. Definition
+1. Functional Dependency
+•This means that the values of the X component of a tuple uniquely 
+(or functionally) determine the values of the Y component. 
+•A FD X →Y is trivialif X ⊇Y 
+•If X is a candidate key of R, then X →R
+
+1.2. Definition
+1. Functional Dependency
+•Examples
+–AB →C
+–subject_id→name,
+–subject_id→credit,
+–subject_id→percentage_final_exam,
+–subject_id→{name, credit}
+ABCD
+a1b1c1d1
+a1b1c1d2
+a1b2c2d1
+a2b1c3d1
+subject
+
+2. Armstrong's axioms
+2.1. Armstrong's axioms
+2.2. Secondary rules
+2.3. An example
+
+2.1. Armstrong's axioms
+2. Armstrong's axioms
+–R = {A
+1
+, A
+2
+, ... , A
+n
+}, X, Y, Z, W are subsets of R.
+–XY denoted for XY 
+•Reflexivity
+–If Y X  then X→Y
+•Augmentation
+–If X→Y then XZ→YZ
+•Transitivity
+–If X→Y, Y→Z then X→Z
+
+2.2. Secondary rules
+2. Armstrong's axioms
+•Union
+–If X→Y, X→Z then X→YZ.
+•Pseudo-transitivity
+–If X→Y, WY→Z then XW→Z.
+•Decomposition
+–If X→Y, Z Y then X→Z
+
+2.3. An example
+2. Armstrong's axioms
+•Given a set of FDs: F = {AB→C, C →A}
+•Prove: BC→ABC
+–From C →A, we have BC →AB (Augmentation)
+–From AB→C, we have AB→ABC (Augmentation)
+–And we can conclude BC →ABC (Transitivity)
+
+3. Closure of  a FD set, closure of a set of attributes
+3.1. Closure of a FD set
+3.2. Closure of a set of attributes
+3.3. A problem
+
+3.1. Closure of a FD set
+•Suppose that F = {A→B, B →C} on R(A, B, C,...). We can infer many FDs such as: 
+A→C, AC→BC,...
+•Definition
+–Formally, the set of all dependencies that include F as well as all dependencies 
+that can be inferred from F is called the closureof F, denoted by F
++
+. 
+•F⊨X →Y to denote that the FD X →Y is inferred from the set of FDs F. 
+3. Closure of  a FD set, closure of a set of attributes
+
+3.2. Closure of a set of attributes
+•Problem
+–We have F, and X →Y, we have to check if F⊨X →Y or not
+•Should we calculate F
++
+?Closure of a set of attributes
+•Definition
+–For each such set of attributes X, we determine the set X
++
+of attributes that 
+are functionally determined by X based on F; X
++
+is called the closure of X 
+under F. 
+3. Closure of  a FD set, closure of a set of attributes
+
+3.2. Closure of a set of attributes
+•To find the closure of an attribute set X
++
+under F
+3. Closure of  a FD set, closure of a set of attributes
+Input: A set F of FDs on a relation schema R, and a set of attributes X, 
+which is a subset of R.
+X
+0
+:= X;
+repeat
+for each functional dependency Y →Z in F do
+if X
+i-1
+⊇Y then X
+i
+:= X
+i-1
+∪Z;
+else X
+i
+:= X
+i-1
+until (X
+i
+unchanged); 
+X
++
+:= X
+i
+
+3.2. Closure of a set of attributes
+•An example
+–Given R = {A, B, C, D, E, F} and F = {AB→C, BC→AD, D→E, CF→B}. 
+Calculate (AB)
++
+F
+•X
+0
+= AB
+•X
+1 
+= ABC (from AB→C)
+•X
+2
+= ABCD (from BC→AD)
+•X
+3
+= ABCDE (from D→E)
+•X
+4
+= ABCDE
+•(AB)
++
+F
+=ABCDE
+3. Closure of  a FD set, closure of a set of attributes
+
+3.3. A Problem
+•X →Y can be inferred from F if and only if YX
++
+F
+•F⊨X →Y YX
++
+F
+•An example
+–Let R = {A, B, C, D, E},  F = {A→B, B →CD, AB →CE}. Consider whether 
+or not F⊨A →C
+–(A)
++
+F
+= ABCDE  {C}
+3. Closure of  a FD set, closure of a set of attributes
+
+4. A minimal key
+4.1. Definition
+4.2. An algorithm to find a minimal key
+4.3. An example
+
+4.1. Definition
+•Minimal key
+–Given R = {A
+1
+, A
+2
+, ... , A
+n
+}, a set of FDs F
+–K is considered as a minimal key of R if:
+•K⊆R
+•K→R ∈F
++
+•Với∀K’⊂K, thìK’→R ∉F
++
+–K
++
+= R and K\{A
+i
+} →R ∉F
++
+4. A minimal key
+
+4.2. An algorithm to find a minimal key
+•To find a minimal key
+4. A minimal key
+Input: R = {A
+1
+, A
+2
+, ... , A
+n
+}, a set of FDs F
+-Step
+0
+K
+0
+= R
+-Step
+i
+If(K
+i-1
+\{A
+i
+})→Rthen K
+i
+= K
+i-1
+\{A
+i
+}
+elseK
+i
+= K
+i-1
+-Step
+n+1
+K = K
+n
+
+4.3. An example
+4. A minimal key
+GivenR={A,B,C,D,E},F={AB→C,AC→B,BC→DE}.
+Findaminimalkey
+Step
+0
+:K
+0
+=R=ABCDE
+Step
+1
+:Checkifornot(K
+0
+\{A})→R(i.e,BCDE→R).
+(BCDE)
++
+=BCDE≠R.VậyK
+1
+=K
+0
+=ABCDE
+Step
+2
+:Checkifornot(K
+1
+\{B})→R(i.e,ACDE→R).
+(ACDE)
++
+=ABCDE=R.So,K
+2
+=K
+1
+\{B}=ACDE
+Step
+3
+:K
+3
+=ACDE
+Step
+4
+:K
+4
+=ACE
+Step
+5
+:K
+5
+=AC
+WeinferthatACisaminimalkey
+
+5. Equivalence of Sets of FDs
+5.1. Definition
+5.2. An example
+
+5.1. Definition 
+•Definition. 
+–A set of FDs F is said to cover another set of FDs G if every FD in G is also 
+in F
++
+(every dependency in G can be inferred from F).
+•Definition. 
+–Two sets of FDs F and G are equivalent if F
++
+= G
++
+. 
+•Therefore, equivalence means that every FD in G can be inferred from 
+F, and every FD in F can be inferred from G;
+•That is, G is equivalent to F if both the conditions -G covers F and F 
+covers G -hold.
+5. Equivalence of Sets of FDs
+
+5.2. An example
+•Prove that F = {A →C, AC →D, E →AD, E →H} and G = {A →CD, E →AH} 
+are equivalent
+–For each FD of F, prove that it is in G
++ 
+•A →C: (A)
++
+G
+= ACD C, so A →C G
++
+•AC →D: (AC)
++
+G
+= ACD D, so AC →D G
++
+•E →AD: (E)
++
+G
+= EAHCD AD, so E →AD G
++
+•E →H: (E)
++
+G
+= EAHCD H, so E →H G
++
+•F
++
+G
++
+–For each FD of G, prove that it is in F
++
+(the same)
+•G
++
+F
++
+–F
++
+= G
++ 
+5. Equivalence of Sets of FDs
+
+6. Aminimal cover of a set of FDs
+6.1. Definition
+6.2. An algorithm to find a minimal cover of a set of FDs
+6.3. An example
+
+6.1. Definition 
+•Minimal Sets of FDs
+–A set of FDs F to be minimal if it satisfies:
+•Every dependency in F has a single attribute for its right-hand side.
+•We cannot replace any dependency X →A in F with a dependency Y →A, 
+where Y is a proper subset of X, and still have a set of dependencies that 
+is equivalent to F.
+•We cannot remove any dependency from F and still have a set of dependencies 
+that is equivalent to F.
+–A set of dependencies in a standard or canonical form and with no 
+redundancies
+6. Aminimal cover of a set of FDs
+
+6.2. An algorithm to find a minimal cover of a set of FDs
+•Finding a Minimal Cover F for a Set of FDs G
+6. Aminimal cover of a set of FDs
+Input: A set of FDs G.
+1. Set F := G.
+2. Replace each functional dependency X →{A
+1
+, A
+2
+, ..., A
+n
+} in F by the n FDs X 
+→A
+1
+, X →A
+2
+, ..., X →A
+n
+.
+3. For each FD X →A in F
+for each attribute B that is an element of X
+if {{F –{X →A}} ∪{(X –{B}) →A}} is equivalent to F
+then replace X →A with (X –{B}) →A in F.
+4. For each remaining functional dependency X →A in F
+if {F –{X →A}} is equivalent to F, then remove X →A from F.
+
+6.3. An example
+•G = {B →A, D →A, AB →D}. We have to find the minimal cover of G.
+6. Aminimal cover of a set of FDs
+-All above dependencies are in canonical form
+-In step 2, we need to determine if AB →D has any redundant attribute 
+on the left-hand side; that is, can it be replaced by B →D or A →D? 
+Since B →A then AB →D may be replaced by B →D. 
+We now have a set equivalent to original G, say G
+1
+: {B →A, D →A, B →D}.
+-In step 3, we look for a redundant FD in G
+1
+. Using the transitive rule on 
+B →D and D →A, we conclude B →A is redundant. 
+Therefore, the minimal cover of G is {B →D, D →A}
+
+Remark
+•Functional dependencies
+•Armstrong axioms and their secondary rules
+•Closure of  a set of FDs
+•Closure of a set of attributes under a set of FDs
+•An algorithm to find a minimal key
+•Equivalence of sets of FDs
+•Finding a minimal set of  a set of FDs
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+Question
+Let R(A, B, C, D, E),  F = {A →B, B→CD, AB→CE}. 
+Which of the followings can be inferred by F?
+Example
+1.A→C
+2.C→A
+3.C→E
+4.B→AC
+Answer1
+Feedback
+Since B→CD, we have B→C. Together with A →B, we can 
+conclude A →C
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+Let F = {A→D, AB→DE, CE→G, E→H}
+Calculate (AB)
++
+F
+Example
+Answer
+ABDEH
+Feedback
+
+Quiz 3.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+R = {A, B, C}, F = {A→BC, B→C, A→B, AB→C}. Find the min
+imal cover of F?
+Example
+Answer
+F
+c
+= {A→B, B→C}
+Feedback
+
+Summary
+1.Functional Dependency
+•A FD X → Y: the values of the X component of a tuple uniquely (or functionally) 
+determine the values of the Y component
+2.Armstrong 's Axioms and secondary rules
+•Reflexivity, Augmentation, Transitivity
+•Union, Pseudo-transitivity, Decomposition
+3.Closure of  a FD set, closure of a set of attributes
+•All dependencies that can be inferred from F, include F, is called the closure of F, 
+denoted by F
++
+•A set of attributes are functionally determined by X based on F
+4.A minimal key
+•A minimal set of attributes can determine R
+5.Equivalence of sets of functional dependencies
+•F is equivalent to G if every dependency in G can be inferred from F, and every de
+pendency in F can be inferred from G
+6.Aminimal cover of a set of FDs
+•A set of dependencies in a standard or canonical form and with no redundancies
+
+Congratulation! 
+You’ve already completed the 8 0f lesson of Database
+reference
+Next lesson guide... 
+•Raghu Ramakrishnan and Johannes Gehrke, Database Management Systems, 
+3rd edition, Mc Graw Hill, 2003.
+•Elmasriand Navathe, Fundamentals of Database Systems, 6th edition, Addis
+on-Wesley, 2011.
+Normalization

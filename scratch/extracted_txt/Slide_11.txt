@@ -1,0 +1,660 @@
+Lesson 11. Query processing
+
+LEARNING POINTS
+LEARNING OBJECTIVES
+1.Queryprocessing
+2.Queryoptimizer
+Upon completion of this lesson, students will be able to: 
+1.Understanding different phases of query processing 
+2.Understanding the implementation of query optimizer
+
+Keyword
+Description
+Query 
+processing
+Activities involved in retrieving/storing data from/to 
+the database
+Query 
+optimization
+Selection of an efficient query execution plan 
+Relational 
+algebra
+An algebra whose operands are
+relations or variables that represent
+relations
+Keywords
+
+Keywords
+Query 
+processing
+Activities involved in retrieving/storing data from/to the database
+Query 
+optimization
+Selection of an efficient query execution plan 
+Relational 
+algebra
+An algebra whose operands are relations or variables that represent
+Relations 
+
+1. Overview
+-What is query processing
+-Phrases of query processing 
+-Parser
+-Optimizer
+
+1. Overview
+1.1. What is query processing 
+•The entire process or activities involved in retrieving data from the database
+–SQL query translation into low level instructions (usually relational algebra)
+–Query optimization to save resources, cost estimation or evaluation of query
+–Query execution for the extraction of data from the database.
+
+1. Overview
+1.2. Phases of query processing
+SQL
+Parser
+Optimizer
+Code 
+Generator
+Code for executing
+Query plan
+Optimized 
+execution  
+plan
+
+1. Overview
+1.3. Parser
+•Scans and parses the query into individual tokens and examines for the 
+correctness of query
+–Does it containt the right keywords?
+–Does it conform to the syntax?
+•Does it containt the valid tables, attributes? 
+•Output: Query plan
+•E.g. 
+–Input: 
+•SELECT balance FROM account WHERE balance < 2500
+–Output: Relational algebra expression 
+–But it’s not unique
+
+1. Overview
+1.4. Optimizer 
+•Input: RA expression 
+•Output: Query execution plan 
+–Query execution plan = query plan + the algorithms for the 
+executions of RA operations
+–Choose the cheapest execution plan out of the possible ones
+•Step 1: Equivalence transformation
+•Step 2: Annotation for the algorithm of the RA expression 
+•Step 3: Cost estimation for different query execution plans
+
+2. Understanding optimizer
+•Choose the cheapest execution plan out of the possible ones
+–Step 1: Equivalence transformation
+–Step 2: Annotation for the algorithmic execution of the RA expression 
+–Step 3: Cost estimation for different query execution plans
+
+2. Understanding optimizer
+•RA expressions are equivalent if they generate the same set of tuples on 
+every database instance
+•Equivalence rules:
+–Transform one relational algebra expression into equivalent one
+–Similar to numeric algebra: a + b = b + a, a(b + c) = ab + ac, etc
+•Why producing equivalent expressions?
+–equivalent algebraic expressions give the same result
+–but usually the execution time varies significantly
+2.1. Step 1: Equivalence transformation
+
+2. Understanding optimizer
+•(1) Conjunctive selection operations can be deconstructed into a sequence of individual 
+seections; cascade of 휎
+–휎
+휃
+1
+∧휃
+2
+퐸=휎
+휃
+1
+휎
+휃
+2
+퐸
+•(2) Selection operations are commutative
+–휎
+휃
+1
+휎
+휃
+2
+퐸= 휎
+휃
+2
+휎
+휃
+1
+퐸
+•(3) Only the final operations in a sequence of projection operations is needed; cascade 
+of Π
+–Π
+퐿
+1
+Π
+퐿
+2
+...Π
+퐿
+푛
+퐸...=Π
+퐿
+1
+(퐸)
+•(4) Selections can be combined with Cartesian products and theta joins
+–휎
+휃
+1
+퐸
+1
+×퐸
+2
+=퐸
+1
+⋈
+휃
+1
+퐸
+2
+–휎
+휃
+1
+퐸
+1
+⋈
+휃
+2
+퐸
+2
+=퐸
+1
+⋈
+휃
+1
+∧휃
+2
+퐸
+2
+2.1. Step 1: Equivalence transformation
+⚫Equivalance tranformation rules
+
+2. Understanding optimizer
+•(5) Theta Join operations are commutative
+–퐸
+1
+⋈
+휃
+퐸
+2
+= 퐸
+2
+⋈
+휃
+퐸
+1
+•(6) Natural join operations are associative
+–퐸
+1
+⋈퐸
+2
+⋈퐸
+3
+=(퐸
+1
+⋈퐸
+2
+)⋈퐸
+3
+–Theta join are associative in the follwoing manner where θ
+2
+involves attributes 
+from E2 and E3 only
+–(퐸
+1
+⋈
+휃
+1
+퐸
+2
+)⋈
+휃
+2
+∧휃
+3
+퐸
+3
+=퐸
+1
+⋈
+1∧휃
+3
+(퐸
+2
+⋈
+휃
+2
+퐸
+3
+)
+2.1. Step 1: Equivalence transformation
+⚫Equivalance tranformation rules
+
+2. Understanding optimizer
+•(7) Selection distributes over joins in the following ways
+–If predicate involves attributes of E1 only
+–휎
+휃
+1
+퐸
+1
+⋈
+휃
+2
+퐸
+2
+= 휎
+휃
+1
+(퐸
+1
+)⋈
+휃
+2
+퐸
+2
+–If predicate θ
+1
+involves only attributes of E1 and θ
+2
+involves only attributes of 
+E2 (a consequence of rule 7 and 1)
+–휎
+휃
+1
+∧휃
+2
+퐸
+1
+⋈
+휃
+3
+퐸
+2
+= 휎
+휃
+1
+(퐸
+1
+)⋈
+휃
+3
+휎
+휃
+2
+(퐸
+2
+)
+2.1. Step 1: Equivalence transformation
+⚫Equivalance tranformation rules
+
+2. Understanding optimizer
+•(8) Projection distributes over join as follows
+–Π
+퐿
+1
+∪퐿
+2
+(퐸
+1
+⋈
+휃
+퐸
+2
+) = Π
+퐿
+1
+(퐸
+1
+)⋈
+휃
+Π
+퐿
+2
+(퐸
+2
+)
+–If 휃involves attributes in 퐿
+1
+∪퐿
+2
+only and 퐿
+푖
+contains attributes of 퐸
+푖
+•(9) The set operations union and intersection are commutative
+–퐸
+1
+∪퐸
+2
+=퐸
+2
+∪퐸
+1
+–퐸
+1
+∩퐸
+2
+=퐸
+2
+∩퐸
+1
+•(10) The union and intersection are associative
+–(퐸
+1
+∪퐸
+2
+)∪퐸
+3
+=퐸
+1
+∪(퐸
+2
+∪퐸
+3
+)
+2.1. Step 1: Equivalence transformation
+⚫Equivalance tranformation rules
+
+2. Understanding optimizer
+•(11) The selection operation distributes over union, intersection, and set-difference 
+–휎
+휃
+퐸
+1
+∪퐸
+2
+=휎
+휃
+(퐸
+1
+)∪휎
+휃
+(퐸
+2
+)
+–휎
+휃
+퐸
+1
+∩퐸
+2
+=휎
+휃
+(퐸
+1
+)∩휎
+휃
+(퐸
+2
+)
+–휎
+휃
+퐸
+1
+−퐸
+2
+=휎
+휃
+(퐸
+1
+)−휎
+휃
+(퐸
+2
+)
+•(12) The project operation distributes over the union
+–Π
+퐿
+퐸
+1
+∪퐸
+2
+=Π
+퐿
+(퐸
+1
+)∪Π
+퐿
+(퐸
+2
+)
+2.1. Step 1: Equivalence transformation
+⚫Equivalance tranformation rules
+
+2. Understanding optimizer
+•Algebra expression is not a query execution plan.
+•Additional decisions required:
+–which indexes to use, for example, for joins and selects?
+–which algorithms to use, for example, sort-merge vs. hash join?
+–materialize intermediate results or pipeline them?
+2.2. Step 2: Execution algorithms of RA operations 
+
+2. Understanding optimizer
+•One-pass operators:
+–Scan
+–Select
+–Project
+•Multi-pass operators:
+–Join
+•Various implementations
+•Handling of larger-than-memory sources
+–Aggregation, union, etc.
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Basic Operators
+
+2. Understanding optimizer
+•Sequential scan:  read through blocks of table
+•Index scan:  retrieve tuples in index order
+2.2. Step 2: Execution algorithms of RA operations 
+⚫1-Pass Operators: Scanning a Table
+
+2. Understanding optimizer
+•No index needed
+•Any join condition types 
+•Expensive: O(n2)
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Nested-loop JOIN
+For each tuple tr in r {
+for each tuple ts in s {
+if (tr and ts satisfy the join condition) {
+add tuple tr x ts to the result set
+}
+}
+}
+
+2. Understanding optimizer
+•Index needed
+•Cheaper: O(nlogm)
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Single-loop JOIN (Index-based)
+for each tube trin R {
+seachfor tsin s thought index {
+if ts.exist() {
+add trx tsto the result set
+}
+}
+}
+
+2. Understanding optimizer
+•Requires data physically sorted by join attributes: Merge and join sorted files, 
+reading sequentially a block at a time
+–Maintain two file pointers
+•While tuple at R < tuple at S, advance R (and vice versa)
+•While tuples match, output all possible pairings
+–Preserves sorted order of “outer” relation
+•Very efficient for presorted data
+•May require a sort before (adds cost + delay)
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Sort-merge JOIN
+
+2. Understanding optimizer
+•Hash two relations on join attributes
+•Join buckets accordingly 
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Partition-hash JOIN
+
+2. Understanding optimizer
+•Execution strategy defines how to walk the 
+query execution plan 
+–Materialization
+–Pipelining
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Execution Strategy: Materialization vs. Pipelining
+Select
+Client = “Atkins”
+Join
+PressRel.Symbol= Clients.Symbol
+Scan
+PressRel
+Scan
+Clients
+Join
+PressRel.Symbol= EastCoast.CoSymbol
+Project
+CoSymbol
+Scan
+EastCoast
+
+2. Understanding optimizer
+•Performsthe innermost or leaf-level operations first of the query execution plan 
+•The intermediate result of each operation is materialized into temporary relation 
+and becomes input for subsequent operations.
+•The cost of materialization is the sum of the individual operations plus the cost 
+of writing the intermediate results to disk
+–lots oftemporary files, lots of I/O.
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Materialization 
+
+2. Understanding optimizer
+•Operations form a queue, andresults are passed from one operation to another 
+asthey are calculated
+•Pipelining restructures the individual operationalgorithms so that they take 
+streams of tuples as bothinput and output.
+•Limitation
+–algorithms that require sorting canonly use pipelining if the input is 
+already sortedbeforehand
+–since sorting by nature cannot beperformed until all tuples to be sorted 
+are known.
+2.2. Step 2: Execution algorithms of RA operations 
+⚫Pipelining 
+
+2. Understanding optimizer
+•Each relational algebra expression can result in many query execution plans
+•Some query execution plans may be better than others
+•Finding the fastest one 
+–Just an estimation under certain assumptions
+–Huge number of query plans may exist
+2.3. Step 3: Cost estimation
+
+2. Understanding optimizer
+•Catalog information: database maintains statistics about relations
+•Ex.
+–number of tuples per relation
+–number of blocks on disk per relation
+–number of distinct values per attribute
+–histogram of values per attribute
+•Problems
+–cost can only be estimated
+–updating statistics is expensive, thus they are often out of date
+2.3. Step 3: Cost estimation
+⚫Cost estimation factors 
+
+2. Understanding optimizer
+•Problem: Estimating cost for all possible plans too expensive.
+•Solutions:
+–pruning:stop early to evaluate a plan
+–heuristics: do not evaluate all plans
+•Real databases use a combination of
+–Apply heuristics to choose promising query plans.
+–Choose cheapest plan among the promising plans using pruning.
+•Examples of heuristics:
+–perform selections as early as possible
+–perform projections early avoid Cartesian products
+2.3. Step 3: Cost estimation
+⚫Choosing the cheapest query plan 
+
+2. Understanding optimizer
+2.3. Step 3: Cost estimation
+⚫Heuristic rules
+•Break apart conjunctive selections into a sequence of simple 
+selections
+•Move 휎down the query tree as soon as possible
+•Replace 휎-x pairs by ⋈
+•Break apart and move Πdown the tree as soon as possible  
+•Perform the joins with the smallest expected result first
+
+Remark
+•Query processing is the entire process or activities involved in retrieving data from 
+the database
+–Parser
+–Optimizer
+–Code generator
+•Query optimizer
+–Step 1: Equivalence transformation
+–Step 2: Annotation for the algorithm of the RA expression 
+–Step 3: Cost estimation for different query execution plans
+
+Quiz 1.
+Quiz Number1Quiz Type
+OXExample Select 
+QuestionWhat is the output of the parser in query processing?
+Example
+A.Query execution plan 
+B.Query plan 
+C.Relational algebra expression 
+D.Code for executing
+AnswerB and C
+Feedback
+The output of the parser is a query plan, usually in term 
+of a relational algebra expression
+
+Quiz 2.
+Quiz Number2Quiz Type
+OXExample Select 
+Question
+What canthe query optimizer do?
+Example
+A.Equivalence transformation 
+B.Annotation for the algorithmic execution of the RA 
+expression 
+C.Cost estimation 
+D.Executing the query plan and return results
+AnswerA, Band C
+FeedbackA, B and C are 3 common steps in query optimization 
+
+Summary
+1.Overview of query processing
+1.Parser
+2.Optimizer
+2.Understanding query optimizer
+1.Step 1: Equivalence transformation
+2.Step 2: Annotation for the algorithmic execution of the RA 
+expression 
+3.Step 3: Cost estimation for different query execution plans
+
+Congratulation! 
+You’ve already completed the 11
+st
+lesson of Database
+reference
+Next lesson guide... 
+•Elmasri, Ramez, and ShamkantNavathe. Fundamentals of database 
+systems. Addison-Wesley Publishing Company, 2010.
+Transaction Management –Part 1
